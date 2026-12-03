@@ -18,17 +18,24 @@ export interface SectionDef {
 export const SECTIONS: SectionDef[] = [
   { id: "about", file: "about.md", ext: "md", label: "About", key: "1" },
   {
-    id: "experience",
-    file: "experience/",
+    id: "industry",
+    file: "industry/",
     ext: "dir",
-    label: "Experience",
+    label: "Industry",
     key: "2",
   },
-  { id: "projects", file: "projects/", ext: "dir", label: "Projects", key: "3" },
-  { id: "skills", file: "skills.toml", ext: "toml", label: "Skills", key: "4" },
-  { id: "awards", file: "awards.md", ext: "md", label: "Awards", key: "5" },
-  { id: "blog", file: "blog/", ext: "dir", label: "Blog", key: "6" },
-  { id: "contact", file: "contact.md", ext: "md", label: "Contact", key: "7" },
+  {
+    id: "research",
+    file: "research/",
+    ext: "dir",
+    label: "Research",
+    key: "3",
+  },
+  { id: "projects", file: "projects/", ext: "dir", label: "Projects", key: "4" },
+  { id: "skills", file: "skills.toml", ext: "toml", label: "Skills", key: "5" },
+  { id: "awards", file: "awards.md", ext: "md", label: "Awards", key: "6" },
+  { id: "blog", file: "blog/", ext: "dir", label: "Blog", key: "7" },
+  { id: "contact", file: "contact.md", ext: "md", label: "Contact", key: "8" },
 ];
 
 export const SECTION_IDS = SECTIONS.map((s) => s.id);

@@ -59,7 +59,7 @@ function FeaturedCard({ project }: { project: Project }) {
         </div>
       )}
 
-      <p className="line-clamp-3 text-sm text-subtext1">{project.description}</p>
+      <p className="text-sm text-subtext1">{project.description}</p>
 
       {/* bottom-aligned meta */}
       <div className="mt-auto flex flex-col gap-3 pt-1">
@@ -96,23 +96,21 @@ function FeaturedCard({ project }: { project: Project }) {
 /** A compact `ls`-style row for a non-featured project. */
 function MoreRow({ project }: { project: Project }) {
   const rowClass =
-    "flex items-center gap-3 px-3 py-2 transition-colors hover:bg-surface0/40";
+    "flex items-start gap-3 px-3 py-2 transition-colors hover:bg-surface0/40";
 
   const inner = (
     <>
       <FileCode2
-        className={cn("h-4 w-4 shrink-0", extColor(project.ext))}
+        className={cn("mt-0.5 h-4 w-4 shrink-0", extColor(project.ext))}
         aria-hidden
       />
       <span className="shrink-0">
         <span className="text-subtext1">{project.slug}.</span>
         <span className={extColor(project.ext)}>{project.ext}</span>
       </span>
-      <span className="min-w-0 flex-1 truncate text-overlay1">
-        {project.tagline}
-      </span>
+      <span className="min-w-0 flex-1 text-overlay1">{project.tagline}</span>
       {project.award && (
-        <Award className="h-4 w-4 shrink-0 text-yellow" aria-hidden />
+        <Award className="mt-0.5 h-4 w-4 shrink-0 text-yellow" aria-hidden />
       )}
     </>
   );

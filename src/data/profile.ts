@@ -12,11 +12,12 @@ export const profile = {
   blurb:
     "B.S. Computer Science @ The Ohio State University (3.9 GPA, May 2028). " +
     "I work across the stack — from hand-written SIMD kernels and FHE runtimes " +
-    "to production LLM pipelines on AWS. Currently interning at GE Aerospace.",
+    "to production LLM pipelines on AWS. Currently researching at MPI-SWS, EPFL, TU Munich, and Ohio State.",
   // Longer about-section prose.
   about: [
     "I'm a computer science student at The Ohio State University who likes the hard parts of software: distributed systems, compilers, cryptography, and shipping AI that actually holds up in production.",
     "This past year I've cut LLM extraction latency by 74% on GE Aerospace's financial pipelines, hand-written AVX2/NEON kernels for a distributed inference engine that runs Llama 70B across consumer hardware, and built a fully-homomorphic-encryption ML runtime in Rust that keeps inputs encrypted end-to-end.",
+    "I'm also doing systems and AI research with four groups. At EPFL I'm testing whether OpenGL rendering and CUDA compute can share one GPU spatially for robotic learning, and so far an A100 time-slices them instead. At TU Munich I'm building a CUDA benchmark that characterizes GPU TLBs on V100, A100, and H100 for MT4G. With Max Planck's Data Systems Group I'm studying the communication cost of distributed GNN training, and at Ohio State I'm studying how to assign credit across agents in resource-aware multi-agent LLM systems.",
     "When I'm not shipping production code I'm usually at a hackathon — I've placed at RevolutionUC, TartanHacks, NextHacks, and HackOHI/O with teammates I trust, building everything from clinical-trial safety platforms to gamified finance twins.",
   ],
 } as const;

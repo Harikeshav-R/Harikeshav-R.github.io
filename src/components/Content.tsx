@@ -1,5 +1,5 @@
 import About from "@/components/sections/About";
-import ExperienceSection from "@/components/sections/Experience";
+import { IndustrySection, ResearchSection } from "@/components/sections/Experience";
 import ProjectsSection from "@/components/sections/Projects";
 import Skills from "@/components/sections/Skills";
 import Awards from "@/components/sections/Awards";
@@ -15,7 +15,8 @@ export default function Content({ onGoto }: { onGoto: (id: string) => void }) {
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-24 px-5 py-12 sm:px-8 sm:py-16">
       <About onGoto={onGoto} />
-      <ExperienceSection />
+      <IndustrySection />
+      <ResearchSection />
       <ProjectsSection />
       <Skills />
       <Awards />

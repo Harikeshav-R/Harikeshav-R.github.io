@@ -4,7 +4,7 @@ import { Calendar, ChevronDown, GitCommit, MapPin } from "lucide-react";
 import { SectionHeader, StatBadge, TechChip } from "@/components/ui";
 import Reveal from "@/components/Reveal";
 import { cn } from "@/lib/cn";
-import { experience } from "@/data/experience";
+import { industry, research } from "@/data/experience";
 import type { Experience } from "@/data/types";
 
 /**
@@ -143,36 +143,68 @@ function LogEntry({
   );
 }
 
-export default function ExperienceSection() {
+function Timeline({
+  id,
+  file,
+  title,
+  hint,
+  items,
+}: {
+  id: string;
+  file: string;
+  title: string;
+  hint: string;
+  items: Experience[];
+}) {
   const [openIds, setOpenIds] = useState<Set<string>>(() => new Set());
 
-  const toggle = (id: string) =>
+  const toggle = (itemId: string) =>
     setOpenIds((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      if (next.has(itemId)) next.delete(itemId);
+      else next.add(itemId);
       return next;
     });
 
   return (
-    <section id="experience" className="scroll-mt-6">
-      <SectionHeader
-        file="experience/"
-        title="Experience"
-        hint="git log --author"
-      />
+    <section id={id} className="scroll-mt-6">
+      <SectionHeader file={file} title={title} hint={hint} />
       <ol className="relative">
-        {experience.map((exp, i) => (
+        {items.map((exp, i) => (
           <LogEntry
             key={exp.id}
             exp={exp}
             index={i}
-            isLast={i === experience.length - 1}
+            isLast={i === items.length - 1}
             open={openIds.has(exp.id)}
             onToggle={() => toggle(exp.id)}
           />
         ))}
       </ol>
     </section>
+  );
+}
+
+export function IndustrySection() {
+  return (
+    <Timeline
+      id="industry"
+      file="industry/"
+      title="Industry"
+      hint="git log --author"
+      items={industry}
+    />
+  );
+}
+
+export function ResearchSection() {
+  return (
+    <Timeline
+      id="research"
+      file="research/"
+      title="Research"
+      hint="git log --grep=research"
+      items={research}
+    />
   );
 }
