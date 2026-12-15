@@ -1,0 +1,16 @@
+.search {
+  width: min(36rem, calc(100% - 2rem)); margin: 12vh auto auto; padding: 0;
+  background: var(--bg); color: var(--ink); border: 1px solid var(--ink);
+}
+.search::backdrop { background: color-mix(in srgb, var(--bg) 85%, transparent); }
+.search input {
+  width: 100%; padding: 1rem 1.1rem; font: 1.25rem var(--serif); color: inherit;
+  background: transparent; border: 0; border-bottom: 1px solid var(--rule);
+}
+.search input:focus-visible { outline-offset: -2px; }
+.search ul { list-style: none; margin: 0; padding: 0.35rem 0; max-height: 50vh; overflow-y: auto; }
+.search li a { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 1.1rem; }
+.search li[aria-selected="true"] { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.search li .k { color: var(--muted); font-style: italic; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55%; }
+.search li.none { padding: 0.6rem 1.1rem; color: var(--muted); font-style: italic; }
+.search-help { margin: 0; padding: 0.55rem 1.1rem; border-top: 1px solid var(--rule); display: flex; gap: 1.25rem; font: 0.7rem var(--mono); color: var(--muted); }

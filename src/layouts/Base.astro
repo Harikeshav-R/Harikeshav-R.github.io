@@ -3,6 +3,8 @@ import "@/styles/global.css";
 import "@/styles/motion.css";
 import "@/styles/prose.css";
 import "@/styles/print.css";
+import "@/styles/search.css";
+import SearchDialog from "@/components/SearchDialog.astro";
 import Strip from "@/components/Strip.astro";
 import Footer from "@/components/Footer.astro";
 import { NAV, SITE } from "@/lib/site";
@@ -59,6 +61,7 @@ const image = new URL(ogImage, Astro.site);
       <main id="main"><slot /></main>
       <Footer />
     </div>
+    <SearchDialog />
     <script>
       import "@/scripts/main";
     </script>
