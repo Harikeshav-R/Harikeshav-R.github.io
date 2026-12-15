@@ -119,6 +119,9 @@ h1, h2, h3, p { margin: 0; }
   transform: translateX(-6px);
   transition: opacity 0.18s ease, transform 0.18s ease;
   margin-left: 0.35rem;
+  width: 0;
+  overflow: visible;
+  white-space: nowrap;
 }
 .row:hover .arrow, .row > a:focus-visible .arrow { opacity: 1; transform: none; }
 .row > a:focus-visible { outline-offset: 6px; }

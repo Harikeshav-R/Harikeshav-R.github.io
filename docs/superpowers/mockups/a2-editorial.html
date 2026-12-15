@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harikeshav Rameshkumar — mockup A2: Index, editorial</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  :root { --col: 40rem; }
+  body { font-variant-numeric: oldstyle-nums; font-feature-settings: "kern", "liga", "onum"; }
+  .page { padding-top: 1.5rem; }
+
+  /* Dateline + nav strip */
+  .strip {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.35rem 2rem;
+    padding-bottom: 0.6rem; font-size: 0.95rem;
+  }
+  .strip .dateline { font-style: italic; color: var(--muted); }
+  .strip nav { display: flex; flex-wrap: wrap; gap: 0.2rem 1.25rem; }
+  .strip nav a { color: var(--muted); transition: color 0.15s; }
+  .strip nav a:hover { color: var(--ink); }
+  .strip kbd { font: 0.7rem var(--mono); margin-left: 0.4rem; }
+
+  /* Thick-over-thin rule under the strip */
+  .rule2 { border: 0; height: 5px; margin: 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
+
+  /* Masthead */
+  .mast { padding-block: 3.25rem 0; }
+  .mast h1 {
+    font-size: clamp(2.75rem, 1.6rem + 5vw, 4.25rem);
+    font-weight: 380; line-height: 1.0; letter-spacing: -0.028em; text-wrap: balance;
+  }
+  .deck { margin-top: 1.1rem; font-style: italic; font-size: 1.3125rem; line-height: 1.4; color: var(--muted); max-width: 30rem; }
+  .thin { border: 0; border-top: 1px solid var(--rule); margin: 2.25rem 0 2rem; }
+
+  /* Lede with small-caps opening, sidenote in the right margin */
+  .lede { font-size: 1.3125rem; line-height: 1.5; max-width: 34rem; }
+  .lede .sc { font-variant-caps: all-small-caps; letter-spacing: 0.07em; font-weight: 500; }
+  .lede sup { font-size: 0.6em; line-height: 0; margin-left: 1px; color: var(--accent); font-feature-settings: "lnum"; }
+  .sidenote { font-size: 0.875rem; line-height: 1.45; color: var(--muted); margin-top: 0.75rem; }
+  .sidenote b { color: var(--accent); font-weight: 400; margin-right: 0.35em; font-feature-settings: "lnum"; }
+  @media (min-width: 66rem) {
+    .lede-wrap { position: relative; }
+    .sidenote { position: absolute; left: calc(100% + 2rem); width: 11rem; top: 5.9rem; margin: 0; }
+  }
+  .links { margin-top: 1.5rem; }
+
+  /* Sections */
+  section { margin-top: 4rem; }
+  .sh { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 1.1rem; }
+  .sh h2 { font-size: 1.1rem; font-weight: 520; font-variant-caps: all-small-caps; letter-spacing: 0.09em; white-space: nowrap; }
+  .sh .fill { flex: 1; border-top: 1px solid var(--rule); transform: translateY(-0.28em); }
+  .sh a { font-size: 0.9rem; font-style: italic; }
+
+  .row { padding-block: 0.7rem; }
+  .row .t { font-size: 1.1875rem; font-weight: 480; }
+  .row .d { display: block; color: var(--muted); font-size: 1rem; line-height: 1.4; margin-top: 0.1rem; }
+  .row .m { font-family: var(--serif); font-style: italic; font-size: 0.9375rem; color: var(--muted); letter-spacing: 0; margin-bottom: 0.1rem; }
+  @media (min-width: 66rem) { .row .m { margin-bottom: 0; } .row .m.margin { top: calc(0.7rem + 0.28em); } }
+  .empty { color: var(--muted); font-style: italic; }
+
+  .colophon { margin-top: 1.25rem; font-size: 0.85rem; font-style: italic; color: var(--muted); }
+  .foot { margin-top: 5rem; border-top: 1px solid var(--ink); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="strip rise" style="--i:0">
+    <span class="dateline">Columbus, Ohio · December 2026</span>
+    <nav aria-label="Primary">
+      <a href="#">Building</a><a href="#">Research</a><a href="#">Writing</a><a href="#">Notebook</a><a href="#">CV</a>
+      <a href="#">Search<kbd>⌘K</kbd></a>
+    </nav>
+  </div>
+  <hr class="rule2 rise" style="--i:0">
+
+  <header class="mast">
+    <h1 class="rise" style="--i:1">Harikeshav Rameshkumar</h1>
+    <p class="deck rise" style="--i:2">Low-level systems, production AI, and research on GPU and machine-learning systems.</p>
+  </header>
+  <hr class="thin rise" style="--i:2">
+
+  <main>
+    <div class="lede-wrap rise" style="--i:3">
+      <p class="lede"><span class="sc">I build low-level</span> systems and production AI. I also do research on GPU systems, distributed graph learning and multi-agent LLMs, with groups at MPI-SWS, EPFL, TU Munich and Ohio State, where I’m an undergraduate in computer science.<sup>1</sup></p>
+      <p class="sidenote"><b>1</b>B.S. Computer Science, expected May 2028. GPA 3.9 / 4.0.</p>
+    </div>
+    <p class="links rise" style="--i:4">
+      <a class="u" href="#">CV</a><a class="u" href="#">GitHub</a><a class="u" href="#">LinkedIn</a><a class="u" href="#">Email</a><a class="u" href="#">RSS</a>
+    </p>
+
+    <section class="rise" style="--i:5" aria-labelledby="h-building">
+      <div class="sh"><h2 id="h-building">Building</h2><span class="fill"></span><a class="u" href="#">All five</a></div>
+      <ul class="rows">
+        <li class="row" data-preview="penumbra-fhe"><a href="#"><span class="m margin">8 operations</span><span class="t">Penumbra-FHE</span><span class="arrow">→</span><span class="d">Machine-learning inference that never leaves ciphertext, in Rust</span></a></li>
+        <li class="row" data-preview="leap"><a href="#"><span class="m margin">4× smaller</span><span class="t">LEAP</span><span class="arrow">→</span><span class="d">Runs Llama 3 70B across a ring of consumer devices, in C++20</span></a></li>
+        <li class="row" data-preview="understudy"><a href="#"><span class="m margin">Z3 veto</span><span class="t">Understudy</span><span class="arrow">→</span><span class="d">An incident-response agent whose actions are vetoed by a formal safety check</span></a></li>
+        <li class="row" data-preview="distill"><a href="#"><span class="m margin">68% fewer tokens</span><span class="t">Distill</span><span class="arrow">→</span><span class="d">Prompt compression with a fine-tuned BERT classifier; third place, NextHacks 2026</span></a></li>
+        <li class="row" data-preview="rssi-prediction"><a href="#"><span class="m margin">R² 0.975</span><span class="t">RSSI Prediction</span><span class="arrow">→</span><span class="d">Predicting indoor Wi-Fi signal strength without a site survey</span></a></li>
+      </ul>
+    </section>
+
+    <section class="rise" style="--i:6" aria-labelledby="h-research">
+      <div class="sh"><h2 id="h-research">Research</h2><span class="fill"></span><a class="u" href="#">All four</a></div>
+      <ul class="rows">
+        <li class="row"><a href="#"><span class="m margin">since Nov 2026</span><span class="t">Distributed graph learning</span><span class="arrow">→</span><span class="d">Max Planck Institute for Software Systems · Dr. Laurent Bindschaedler</span></a></li>
+        <li class="row"><a href="#"><span class="m margin">since Nov 2026</span><span class="t">Resource-aware multi-agent LLM systems</span><span class="arrow">→</span><span class="d">Ohio State · Dr. Eylem Ekici, Atena Nourzad</span></a></li>
+        <li class="row"><a href="#"><span class="m margin">since Oct 2026</span><span class="t">GPU resource sharing for robotic learning</span><span class="arrow">→</span><span class="d">EPFL · Dr. Sanidhya Kashyap, Haodong Zheng</span></a></li>
+        <li class="row"><a href="#"><span class="m margin">since Oct 2026</span><span class="t">GPU TLB characterization</span><span class="arrow">→</span><span class="d">TU Munich · Dr. Martin Schulz, Stepan Vanecek</span></a></li>
+      </ul>
+    </section>
+
+    <section class="rise" style="--i:7" aria-labelledby="h-writing">
+      <div class="sh"><h2 id="h-writing">Writing</h2><span class="fill"></span><a class="u" href="#">RSS</a></div>
+      <p class="empty">The first post is coming soon.</p>
+    </section>
+  </main>
+
+  <footer class="foot rise" style="--i:8">
+    <div class="foot-row" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 2rem;padding-top:1.1rem;font-size:.95rem;color:var(--muted)">
+      <div class="l"><a href="#">r.harikeshav@icloud.com</a><a href="#">GitHub</a><a href="#">LinkedIn</a><a href="#">RSS</a></div>
+      <div>© 2026 Harikeshav Rameshkumar</div>
+    </div>
+    <p class="colophon">Set in Newsreader and JetBrains Mono.</p>
+  </footer>
+</div>
+<script src="preview.js"></script>
+</body>
+</html>
