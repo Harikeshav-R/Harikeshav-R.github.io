@@ -66,7 +66,7 @@ const tick = () => {
 };
 const place = (e) => {
   const w = pv.offsetWidth, h = pv.offsetHeight;
-  tx = Math.min(e.clientX + 24, innerWidth - w - 16);
+  tx = Math.min(e.clientX + 44, innerWidth - w - 16);
   ty = Math.min(Math.max(e.clientY - h / 2, 12), innerHeight - h - 12);
   if (!raf) raf = requestAnimationFrame(tick);
 };

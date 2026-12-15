@@ -1,0 +1,69 @@
+/* Throwaway mockup: motion layer for A3. All of it is off under prefers-reduced-motion. */
+
+:root { --ease: cubic-bezier(0.2, 0.75, 0.1, 1); --ease-io: cubic-bezier(0.6, 0, 0.1, 1); }
+
+/* Page transitions (cross-document View Transitions) */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.4s; animation-timing-function: var(--ease); }
+::view-transition-group(*) { animation-duration: 0.55s; animation-timing-function: var(--ease); }
+.strip { view-transition-name: strip; }
+
+/* Arrivals from another page on this site skip the first-load choreography. */
+.nav .rise, .nav .ln > span, .nav .draw { animation: none; }
+
+/* Masthead: each line of the name rises out of a mask. */
+.ln { display: block; overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.ln > span { display: block; animation: lineup 1s var(--ease) both; animation-delay: calc(var(--d, 0) * 110ms + 100ms); }
+@keyframes lineup { from { transform: translateY(105%); } }
+
+/* Rules draw in from the left. */
+.draw { transform-origin: left; animation: draw 1.1s var(--ease-io) both; animation-delay: var(--dd, 0ms); }
+@keyframes draw { from { transform: scaleX(0); } }
+
+/* Section rules draw when scrolled into view (the one scroll-linked effect). */
+.sh .fill { translate: 0 -0.28em; transform: none; }
+.js .sh .fill { transform: scaleX(0); transform-origin: left; transition: transform 1.2s var(--ease-io); }
+.js .sh .fill.in { transform: none; }
+
+/* Keep the dateline and nav on one line at the 40rem column. */
+.strip { font-size: 0.92rem; }
+.strip nav { gap: 0.2rem 1.05rem; }
+
+/* Nav and links: underline draws in. */
+.strip nav a { background: linear-gradient(var(--ink), var(--ink)) 0 100% / 0 1px no-repeat; padding-bottom: 2px; transition: color 0.2s, background-size 0.35s var(--ease); }
+.strip nav a:hover, .strip nav a:focus-visible { background-size: 100% 1px; }
+
+/* Rows: gentler fade, title nudges, margin figure warms. */
+.row { transition: opacity 0.4s var(--ease); }
+.row .t { display: inline-block; transition: transform 0.45s var(--ease); }
+.row:hover .t, .row > a:focus-visible .t { transform: translateX(0.3rem); }
+.row .arrow { margin-left: 0.7rem; transition: opacity 0.3s ease, transform 0.45s var(--ease); }
+.row .m { transition: color 0.3s ease; }
+.row:hover .m { color: var(--accent); }
+#preview { transition: opacity 0.25s ease; }
+
+/* Custom cursor: a dot that becomes a ring on links, a larger ring on rows, a thin bar over text. */
+#cur { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; opacity: 0; transition: opacity 0.25s ease; will-change: transform; }
+#cur.on { opacity: 1; }
+#cur i {
+  position: absolute; left: 0; top: 0; display: block;
+  width: var(--w, 8px); height: var(--h, 8px); translate: -50% -50%;
+  border-radius: var(--r, 50%); background: var(--bg-fill, var(--ink)); border: 1px solid var(--bc, var(--ink));
+  transition: width 0.4s var(--ease), height 0.4s var(--ease), border-radius 0.4s var(--ease), background-color 0.3s ease, border-color 0.3s ease, scale 0.25s var(--ease);
+}
+#cur.link { --w: 28px; --h: 28px; --bg-fill: transparent; --bc: var(--accent); }
+#cur.row { --w: 52px; --h: 52px; --bg-fill: transparent; --bc: var(--accent); }
+#cur.text { --w: 2px; --h: 26px; --r: 1px; }
+#cur.down i { scale: 0.78; }
+html.has-cursor, html.has-cursor * { cursor: none !important; }
+@media (hover: none), (pointer: coarse) { #cur { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ln > span, .draw { animation: none; }
+  .js .sh .fill { transform: none; transition: none; }
+  .row .t, .row .arrow, .strip nav a { transition: none; }
+  .row:hover .t, .row > a:focus-visible .t { transform: none; }
+  #cur { display: none; }
+  html.has-cursor, html.has-cursor * { cursor: auto !important; }
+  @view-transition { navigation: none; }
+}

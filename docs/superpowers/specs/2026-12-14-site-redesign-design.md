@@ -45,22 +45,32 @@ Hackathon wins remain as plain lines in CV "Awards" (event + placement), with no
 - Type: Newsreader (text and headings), JetBrains Mono (code, small metadata). Self-hosted; no third-party font requests.
 - Color: warm off-white paper, near-black ink, one muted rust accent used for links and small marks only. Dark mode follows `prefers-color-scheme`; no toggle.
 - Layout: single reading column (~40rem). On wide screens, dates and metadata sit in the left margin. Header is plain text links with no bar or background. Generous whitespace.
+- Editorial treatment (chosen mockup: `docs/superpowers/mockups/a3-motion.html`, derived from A "Index"; reference `a2-editorial.html` for the static version):
+  - Strip: italic dateline (place and month/year) left, nav right, then a thick-over-thin rule.
+  - Home masthead: name in large Newsreader (up to ~4.25rem, weight ~380, tight tracking), italic one-line deck, hairline rule, then a lede paragraph whose first words are in small caps. A numbered sidenote sits in the right margin on wide screens and moves inline under the paragraph on narrow ones.
+  - Section heads: small caps, a hairline running to an italic "All …" link.
+  - Margin figures and dates (left margin) are italic serif, not monospace. Monospace is used only for code and the ⌘K hint.
+  - Project and research pages repeat the strip and rule, then a "← Building" link, a large title, an italic deck, body text with key facts in the left margin, and figures with italic captions.
+  - Footer: rule, contact links, copyright line, colophon naming the typefaces.
 - Imagery: no photograph. Authored inline SVG diagrams (ink/rust palette) where a project or thread warrants one.
 - Ban list (never used): gradients/glows, bento grids, soft-shadow rounded cards, glass blur, pill/chip badges, icon-in-circle, emoji, counter/stat tickers, fade-up on scroll for every block, purple/blue accents, sparkles, three-column feature grids, centered hero with two CTA buttons, dotted/grid textures. Tech tags are plain text lists.
 
 ## 4. Motion and interaction
 
-- View Transitions between pages (shared title element morph where natural).
-- Home: one short ordered load-in on first paint. No scroll-triggered effects.
-- List rows: hovered row stays at full ink, siblings fade; arrow slides in; link underlines draw in; `:focus-visible` mirrors hover.
-- Floating preview over project rows: authored SVG diagram + one headline stat; rows without a diagram show tagline only. Pointer-only; touch devices get none.
-- Everything above is disabled under `prefers-reduced-motion`.
+- Page transitions: cross-document View Transitions (`@view-transition { navigation: auto }`). The strip persists; a row title morphs into the destination page's title (`view-transition-name` per project). Arrivals from another page on the site skip the first-load choreography.
+- First load on Home: each line of the name rises out of a mask, rules draw in from the left, other blocks fade up in order (about 70 ms apart). No other block-level scroll effects.
+- The one scroll-linked effect: section hairlines draw in once when their heading enters the viewport.
+- Hover: nav and link underlines draw in; hovered row stays at full ink, siblings fade; the title nudges right, the arrow slides in, the margin figure turns rust; `:focus-visible` mirrors hover. All easing is a single slow-out curve (~0.4–0.5 s).
+- Custom cursor (fine pointers only, never on touch): an 8px ink dot with slight lag; a 28px rust ring over links; a 52px rust ring over rows; a 2×26px bar over text. Scales down on press. Native cursor hidden only after the first real pointer move, restored when the pointer leaves the window, and position is carried across page transitions.
+- Floating preview over project rows: authored SVG diagram + one headline stat; rows without a diagram show tagline only. Pointer-only; touch devices get none. Offset ~44px from the pointer so it clears the cursor ring.
+- Under `prefers-reduced-motion` all of the above is off: no animations or transitions, no page transitions, no preview, no custom cursor (native cursor), section hairlines shown statically.
+- No smooth-scroll libraries, no scroll hijacking.
 - Search: Cmd/Ctrl+K and `/` open a minimal modal over pages, projects, research threads/updates, posts, CV sections, and actions ("Download CV"). A visible "Search" text button sits in the header. Index is generated at build time.
 
 ## 5. Content
 
 - All copy rewritten in plain first person, specific, dry; no buzzwords or superlatives. Sources: existing `src/data/*`, public repo READMEs, and owner statements. Nothing is invented; claims that cannot be sourced are listed for the owner to verify.
-- Tagline draft: "I'm Harikeshav. I build low-level systems and production AI, and I do research in systems, cryptography and ML at MPI-SWS, EPFL, TU Munich and Ohio State." (tuned during mockups)
+- Home deck: "Low-level systems, production AI, and research on GPU and machine-learning systems." Lede: "I build low-level systems and production AI. I also do research on GPU systems, distributed graph learning and multi-agent LLMs, with groups at MPI-SWS, EPFL, TU Munich and Ohio State, where I'm an undergraduate in computer science." (The earlier draft said "cryptography"; the research threads are not cryptography, so it was dropped.)
 - Research detail depth: problem statement, role, tools, collaborators/advisors as named on the current site; no unpublished results or numbers. No publications section (none exist).
 - Research updates: owner posts roughly every two weeks. No disclosure gate is built (owner's decision; content safety stays with the owner).
 - Update format: date, optional title, freeform MDX body (code, SVG, images allowed), optional "Next" line. No tags, no comments. Reading time shown only when > 3 min.
