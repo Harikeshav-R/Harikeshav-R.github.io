@@ -64,9 +64,52 @@ test("arrow keys move the active option", async ({ page }) => {
   await expect(page.getByRole("option").first()).toHaveAttribute("aria-selected", "true");
 });
 
-test("typing a slash into the field does not reopen or break anything", async ({ page }) => {
+test("slash shortcuts respect modifiers and typing inside search", async ({ page }) => {
+  await page.goto("/");
+  const dialog = page.getByRole("dialog", { name: "Search" });
+  await page.keyboard.press("Control+/");
+  await expect(dialog).toBeHidden();
+  await page.keyboard.press("/");
+  await expect(dialog).toBeVisible();
+  const input = page.getByRole("combobox");
+  await input.press("/");
+  await expect(input).toHaveValue("/");
+  await expect(dialog).toBeVisible();
+});
+
+for (const failure of ["network", "status", "json"] as const) {
+  test(`search retries after ${failure} failure`, async ({ page }) => {
+    await page.route("**/search.json", async (route) => {
+      if (failure === "network") await route.abort();
+      else if (failure === "status") await route.fulfill({ status: 503, body: "unavailable" });
+      else await route.fulfill({ status: 200, body: "not json" });
+    });
+    await page.goto("/");
+    await page.keyboard.press("Control+k");
+    await expect(page.getByText("Search is unavailable. Try again.")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.unroute("**/search.json");
+    await page.keyboard.press("Control+k");
+    await expect(page.getByRole("option", { name: /Home/ })).toBeVisible();
+  });
+}
+
+test("opening a same-page CV section closes search", async ({ page }) => {
+  await page.goto("/cv/");
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox").fill("skills");
+  await expect(page.getByRole("option").first()).toContainText("Skills");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/cv\/#skills$/);
+  await expect(page.getByRole("dialog", { name: "Search" })).toBeHidden();
+  await expect(page.locator("html")).not.toHaveClass(/modal-open/);
+});
+
+test("Download CV starts a PDF download", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Control+k");
-  await page.getByRole("combobox").fill("a/b");
-  await expect(page.getByRole("dialog", { name: "Search" })).toBeVisible();
+  await page.getByRole("combobox").fill("download cv");
+  const download = page.waitForEvent("download");
+  await page.keyboard.press("Enter");
+  expect((await download).suggestedFilename()).toBe("CV.pdf");
 });

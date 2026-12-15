@@ -14,12 +14,20 @@ export function initSearch(): void {
   let loading: Promise<void> | null = null;
   let results: SearchEntry[] = [];
   let active = 0;
+  let failed = false;
 
   const load = (): Promise<void> =>
     (loading ??= fetch("/search.json")
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error(`Search index request failed: ${r.status}`);
+        return r.json();
+      })
       .then((data: SearchEntry[]) => {
         entries = data;
+      })
+      .catch((error: unknown) => {
+        loading = null;
+        throw error;
       }));
 
   const render = () => {
@@ -27,7 +35,7 @@ export function initSearch(): void {
       const li = document.createElement("li");
       li.className = "none";
       li.setAttribute("role", "presentation");
-      li.textContent = "No matches.";
+      li.textContent = failed ? "Search is unavailable. Try again." : "No matches.";
       list.replaceChildren(li);
       input.removeAttribute("aria-activedescendant");
       return;
@@ -41,6 +49,8 @@ export function initSearch(): void {
         const a = document.createElement("a");
         a.href = r.url;
         a.tabIndex = -1;
+        if (r.url.endsWith(".pdf")) a.download = "";
+        a.addEventListener("click", () => dlg.close());
         const t = document.createElement("span");
         t.textContent = r.title;
         const k = document.createElement("span");
@@ -76,9 +86,15 @@ export function initSearch(): void {
     document.dispatchEvent(new CustomEvent("hk:modal", { detail: true }));
     input.value = "";
     results = [];
+    failed = false;
     render();
-    await load();
-    update();
+    try {
+      await load();
+      update();
+    } catch {
+      failed = true;
+      render();
+    }
   };
 
   dlg.addEventListener("close", () => {
