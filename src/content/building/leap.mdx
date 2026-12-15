@@ -1,0 +1,17 @@
+---
+title: LEAP
+deck: Runs Llama 3 70B across a ring of consumer devices, in C++20
+order: 2
+marginFigure: 4× smaller
+facts:
+  - 4× smaller footprint with INT8
+  - zero-copy kernel transport
+stack: [C++20, AVX2 and NEON, OpenMP, a Linux kernel module, LibTorch, CMake]
+diagram: leap
+previewStat:
+  value: 4×
+  label: smaller footprint (INT8)
+---
+LEAP is a distributed inference engine for large language models. It splits a model such as Llama 3 70B across a ring of ordinary devices using pipeline parallelism, so no single machine has to hold the whole model in VRAM.
+
+The compute kernels are hand-written for AVX2 and NEON. Devices pass activations to each other through a zero-copy transport implemented as a Linux kernel module, and weights are stored in a custom INT8 and FP32 serializer format.

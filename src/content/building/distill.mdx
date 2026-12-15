@@ -1,0 +1,18 @@
+---
+title: Distill
+deck: Prompt compression with a fine-tuned BERT classifier; third place, NextHacks 2026
+order: 4
+marginFigure: 68% fewer tokens
+facts:
+  - 68% token reduction
+  - "about 1.3% accuracy loss"
+award: Third place, The Token Company track, NextHacks 2026
+stack: [PyTorch, BERT, Hugging Face, tiktoken, FastAPI, React 19, Chrome MV3]
+diagram: distill
+previewStat:
+  value: 68%
+  label: token reduction
+---
+Distill compresses LLM prompts. A fine-tuned BERT token classifier scores every token by how necessary it is. A two-tier pruning engine, one tier for context and one for tokens, then cuts the prompt.
+
+A zero-hallucination constraint engine keeps code and structure intact while the rest is pruned.

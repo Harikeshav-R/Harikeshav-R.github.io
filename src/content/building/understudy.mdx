@@ -1,0 +1,17 @@
+---
+title: Understudy
+deck: An incident-response agent whose actions are vetoed by a formal safety check
+order: 3
+marginFigure: Z3 veto
+facts:
+  - Z3 SMT formal safety veto
+  - rehearsal across a fleet of twins
+stack: [Python 3.12, Kubernetes, Z3 SMT, LangGraph, FastAPI, Prometheus, PostgreSQL, Docker and k3d]
+diagram: understudy
+previewStat:
+  value: Z3 SMT
+  label: formal safety veto
+---
+Understudy is an incident-response agent. Before it touches production, it rehearses candidate fixes in isolated Kubernetes twin environments that receive live-mirrored traffic.
+
+A deterministic rubric scores the candidates in parallel. A Z3-backed SMT safety kernel then checks system invariants and vetoes unsafe actions.

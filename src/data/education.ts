@@ -1,0 +1,22 @@
+export const education = {
+  school: "The Ohio State University",
+  degree: "B.S. Computer Science",
+  location: "Columbus, OH",
+  graduation: "May 2028",
+  gpa: "3.9 / 4.0",
+  honors: ["Dean's List (all 4 semesters)", "University Honors (all 4 semesters)"],
+  coursework: [
+    "Deep Learning & AI",
+    "Systems Programming",
+    "Operating Systems",
+    "Computer Networking",
+    "Data Structures & Algorithms",
+    "Full Stack Web Dev",
+    "Database Systems",
+    "Principles of Programming Languages",
+    "Computer Organization",
+    "Discrete Structures",
+    "Linear Algebra & Diff. Eq.",
+    "Digital Logic",
+  ],
+} as const;

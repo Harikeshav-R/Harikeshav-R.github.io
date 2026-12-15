@@ -1,0 +1,20 @@
+---
+title: GPU TLB characterization
+lab: TU Munich
+labFull: Technical University of Munich
+people: [Dr. Martin Schulz, Stepan Vanecek]
+location: Remote
+started: "2026-10"
+order: 4
+tools: [CUDA, V100, A100, H100, GPU TLB, Microbenchmarking]
+cv:
+  role: GPU TLB Characterization
+  bullets:
+    - Built a standalone CUDA pointer-chasing benchmark on V100, A100, and H100, isolating translation overhead from cache effects through controlled layouts, per-load timing, and fixed-address differential analysis.
+    - Observed a 16-to-17-page step at 2 MiB granularity on V100/A100, spacing-dependent H100 behavior, and second-level latency rises beyond approximately 8 GiB/64 GiB on V100/H100 under tested access patterns.
+---
+I'm building a CUDA benchmark that characterizes GPU TLBs on the V100, A100 and H100, for MT4G.
+
+The benchmark chases pointers through memory with controlled layouts and times each load, so that address-translation overhead can be separated from cache effects.
+
+I'm working with Dr. Martin Schulz and Stepan Vanecek at TU Munich. The work is remote.

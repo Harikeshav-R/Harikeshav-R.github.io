@@ -1,0 +1,20 @@
+---
+title: GPU resource sharing for robotic learning
+lab: EPFL
+labFull: EPFL (École polytechnique fédérale de Lausanne)
+people: [Dr. Sanidhya Kashyap, Haodong Zheng]
+location: Remote
+started: "2026-10"
+order: 3
+tools: [CUDA, OpenGL, NVIDIA A100, Nsight, GPU scheduling]
+cv:
+  role: GPU Resource Sharing for Robotic Learning
+  bullets:
+    - Characterized native OpenGL/CUDA scheduling on an A100 across 60 configurations and 12 Nsight profiles; identified evidence of time-slicing rather than spatial co-execution under the tested standard APIs.
+    - Validated all 60 configurations through timestamp replay; added output and latency checks that rejected 8 fault scenarios and passed 10 normal runs.
+---
+Robotic learning runs graphics rendering and CUDA compute on the same GPU. I'm testing whether OpenGL and CUDA workloads can share one GPU spatially, running at the same time on different parts of it.
+
+On an A100 with the standard APIs, what I see so far points to time-slicing instead: the two workloads take turns.
+
+I'm working with Dr. Sanidhya Kashyap and Haodong Zheng at EPFL. The work is remote.

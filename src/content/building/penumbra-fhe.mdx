@@ -1,0 +1,19 @@
+---
+title: Penumbra-FHE
+deck: Machine-learning inference that never leaves ciphertext, in Rust
+order: 1
+marginFigure: 8 operations
+facts:
+  - 8 operations hand-mapped to tfhe-rs
+  - inputs and outputs stay encrypted
+stack: [Rust, tfhe-rs, PyO3, ONNX, PyTorch, Rayon, Python 3.12]
+diagram: penumbra
+previewStat:
+  value: 8 ops
+  label: hand-mapped to tfhe-rs
+---
+Penumbra-FHE runs trained PyTorch, scikit-learn and XGBoost models under fully homomorphic encryption. Inputs and outputs stay in ciphertext from start to finish.
+
+It is built as a narrow-waist, three-layer design. ONNX graphs are lowered to a versioned intermediate representation, and that representation is executed on tfhe-rs primitives. A PyO3 bridge connects it to Python, and the results are bit-for-bit exact.
+
+Eight operations are mapped to tfhe-rs by hand.
