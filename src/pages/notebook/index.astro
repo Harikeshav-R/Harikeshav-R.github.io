@@ -1,0 +1,32 @@
+---
+import Base from "@/layouts/Base.astro";
+import PageHead from "@/components/PageHead.astro";
+import SectionHead from "@/components/SectionHead.astro";
+import Row from "@/components/Row.astro";
+import { getNotebook } from "@/lib/collections";
+import { formatShortDay } from "@/lib/dates";
+import { excerpt } from "@/lib/text";
+
+const notes = await getNotebook();
+const years = [...new Set(notes.map((n) => n.data.date.getUTCFullYear()))];
+---
+<Base title="Notebook" section="notebook" description="Notes that are not about work.">
+  <PageHead title="Notebook" deck="Notes that are not about work." />
+  {notes.length === 0
+    ? <p class="empty rise" style="--i:3">Nothing here yet.</p>
+    : years.map((year, i) => (
+      <section class="section rise" style={`--i:${3 + i}`} aria-labelledby={`h-${year}`}>
+        <SectionHead id={`h-${year}`} title={String(year)} />
+        <ul class="rows">
+          {notes.filter((n) => n.data.date.getUTCFullYear() === year).map((n) => (
+            <Row
+              href={`/notebook/${n.id}/`}
+              title={n.data.title ?? (excerpt(n.body ?? "", 70) || formatShortDay(n.data.date))}
+              margin={formatShortDay(n.data.date)}
+              vt={`t-${n.id}`}
+            />
+          ))}
+        </ul>
+      </section>
+    ))}
+</Base>

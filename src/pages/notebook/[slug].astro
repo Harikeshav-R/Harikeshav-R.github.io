@@ -1,0 +1,28 @@
+---
+import { render } from "astro:content";
+import Entry from "@/layouts/Entry.astro";
+import { getNotebook } from "@/lib/collections";
+import { formatDay } from "@/lib/dates";
+import { excerpt } from "@/lib/text";
+
+export async function getStaticPaths() {
+  const notes = await getNotebook();
+  return notes.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const title = d.title ?? formatDay(d.date);
+---
+<Entry
+  title={title}
+  back={{ href: "/notebook/", label: "Notebook" }}
+  meta={d.title ? [formatDay(d.date)] : undefined}
+  description={excerpt(entry.body ?? "", 160) || "A note from my notebook."}
+  section="notebook"
+  ogImage={`/og/notebook/${entry.id}.png`}
+  vt={`t-${entry.id}`}
+>
+  <Content />
+</Entry>

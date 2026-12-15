@@ -1,0 +1,30 @@
+---
+import Base from "@/layouts/Base.astro";
+import PageHead from "@/components/PageHead.astro";
+import SectionHead from "@/components/SectionHead.astro";
+import Row from "@/components/Row.astro";
+import { getWriting } from "@/lib/collections";
+import { formatShortDay } from "@/lib/dates";
+
+const posts = await getWriting();
+const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))];
+---
+<Base title="Writing" section="writing" description="Posts, in reverse chronological order.">
+  <PageHead title="Writing" deck="Posts, in reverse chronological order." />
+  {posts.length === 0
+    ? (
+      <p class="empty rise" style="--i:3">
+        The first post is coming soon. <a class="u" href="/rss.xml">Subscribe to the feed</a> to hear about it.
+      </p>
+    )
+    : years.map((year, i) => (
+      <section class="section rise" style={`--i:${3 + i}`} aria-labelledby={`h-${year}`}>
+        <SectionHead id={`h-${year}`} title={String(year)} />
+        <ul class="rows">
+          {posts.filter((p) => p.data.date.getUTCFullYear() === year).map((p) => (
+            <Row href={`/writing/${p.id}/`} title={p.data.title} desc={p.data.summary} margin={formatShortDay(p.data.date)} vt={`t-${p.id}`} />
+          ))}
+        </ul>
+      </section>
+    ))}
+</Base>

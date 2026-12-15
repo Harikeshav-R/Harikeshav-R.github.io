@@ -1,0 +1,29 @@
+---
+import { render } from "astro:content";
+import Entry from "@/layouts/Entry.astro";
+import { getWriting } from "@/lib/collections";
+import { formatDay } from "@/lib/dates";
+import { readingMinutes } from "@/lib/text";
+
+export async function getStaticPaths() {
+  const posts = await getWriting();
+  return posts.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const d = entry.data;
+---
+<Entry
+  title={d.title}
+  deck={d.summary}
+  back={{ href: "/writing/", label: "Writing" }}
+  meta={[formatDay(d.date), `${readingMinutes(entry.body ?? "")} min read`]}
+  headings={headings}
+  description={d.summary}
+  section="writing"
+  ogImage={`/og/writing/${entry.id}.png`}
+  vt={`t-${entry.id}`}
+>
+  <Content />
+</Entry>
