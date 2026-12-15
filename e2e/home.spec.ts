@@ -1,0 +1,92 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("home", () => {
+  test("shows the masthead, lede and sections with their rows", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1, name: "Harikeshav Rameshkumar" })).toBeVisible();
+    await expect(page.locator(".lede")).toContainText("I build low-level systems and production AI.");
+    await expect(page.locator('section[aria-labelledby="h-building"] .row')).toHaveCount(5);
+    await expect(page.locator('section[aria-labelledby="h-research"] .row')).toHaveCount(4);
+    await expect(page.getByRole("heading", { level: 2, name: "Writing" })).toBeVisible();
+  });
+
+  test("custom cursor changes shape over links, rows and text", async ({ page }) => {
+    await page.goto("/");
+    const cur = page.locator("#cur");
+    await page.mouse.move(600, 400);
+    await expect(cur).toHaveClass(/\bon\b/);
+    await expect(page.locator("html")).toHaveClass(/has-cursor/);
+    await page.getByRole("link", { name: "GitHub" }).first().hover();
+    await expect(cur).toHaveClass(/\blink\b/);
+    await page.getByRole("link", { name: /^LEAP/ }).hover();
+    await expect(cur).toHaveClass(/\brow\b/);
+    await page.locator(".lede").hover();
+    await expect(cur).toHaveClass(/\btext\b/);
+  });
+
+  test("the native cursor comes back when the pointer leaves the window", async ({ page }) => {
+    await page.goto("/");
+    await page.mouse.move(600, 400);
+    await expect(page.locator("html")).toHaveClass(/has-cursor/);
+    await page.evaluate(() => document.documentElement.dispatchEvent(new PointerEvent("pointerleave")));
+    await expect(page.locator("html")).not.toHaveClass(/has-cursor/);
+  });
+
+  test("hovering a project row shows a preview with its diagram and stat", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: /^LEAP/ }).hover();
+    const pv = page.locator("#preview");
+    await expect(pv).toHaveClass(/\bon\b/);
+    await expect(pv.locator("svg")).toBeVisible();
+    await expect(pv.locator(".stat")).toContainText("4×");
+  });
+
+  test("scrolling is inertial, not instant", async ({ page }) => {
+    await page.goto("/");
+    await page.mouse.move(300, 300);
+    await page.mouse.wheel(0, 300);
+    await page.waitForTimeout(80);
+    const early = await page.evaluate(() => window.scrollY);
+    await page.waitForTimeout(2200);
+    const final = await page.evaluate(() => window.scrollY);
+    expect(final).toBeGreaterThan(200);
+    expect(final).toBeLessThan(300);
+    expect(early).toBeLessThan(final * 0.75);
+  });
+
+  test("section rules draw in when their heading is on screen", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator('section[aria-labelledby="h-building"] .fill')).toHaveClass(/\bin\b/);
+  });
+
+  test("no horizontal scroll at 320px", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto("/");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+});
+
+test.describe("reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+  test("turns off the cursor, preview, smooth scroll and animations", async ({ page }) => {
+    await page.goto("/");
+    await page.mouse.move(600, 400);
+    await expect(page.locator("#cur")).toHaveCount(0);
+    await expect(page.locator("#preview")).toHaveCount(0);
+    await expect(page.locator("html")).not.toHaveClass(/lenis/);
+    await expect(page.locator("html")).not.toHaveClass(/has-cursor/);
+    const fill = await page.locator('section[aria-labelledby="h-building"] .fill').evaluate((el) => getComputedStyle(el).transform);
+    expect(fill).toBe("none");
+    const anim = await page.locator(".lede-wrap").evaluate((el) => getComputedStyle(el).animationName);
+    expect(anim).toBe("none");
+  });
+});
+
+test.describe("touch", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  test("has no custom cursor or preview", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("#cur")).toHaveCount(0);
+    await expect(page.locator("#preview")).toHaveCount(0);
+  });
+});

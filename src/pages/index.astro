@@ -1,3 +1,84 @@
 ---
+import Base from "@/layouts/Base.astro";
+import Row from "@/components/Row.astro";
+import SectionHead from "@/components/SectionHead.astro";
+import { SITE } from "@/lib/site";
+import { education } from "@/data/education";
+import { getBuilding, getResearch, getUpdates, getWriting } from "@/lib/collections";
+import { latestByThread } from "@/lib/updates";
+import { formatShortDay, formatShortMonthYear } from "@/lib/dates";
+import { previewHtml } from "@/lib/diagrams";
+
+const [building, research, updates, writing] = await Promise.all([
+  getBuilding(), getResearch(), getUpdates(), getWriting(),
+]);
+const latest = latestByThread(updates);
+const since = (started: string) => `since ${formatShortMonthYear(new Date(`${started}-01T00:00:00Z`))}`;
+const recent = writing.slice(0, 5);
 ---
-<html lang="en"><head><meta charset="utf-8" /><title>harikeshav.me</title></head><body><h1>harikeshav.me</h1></body></html>
+<Base home description={SITE.description}>
+  <header class="mast">
+    <h1 data-drift="0.14"><span class="ln" style="--d:0"><span>Harikeshav</span></span>{" "}<span class="ln" style="--d:1"><span>Rameshkumar</span></span></h1>
+    <p class="deck rise" data-drift="0.08" style="--i:2">Low-level systems, production AI, and research on GPU and machine-learning systems.</p>
+  </header>
+  <hr class="thin draw" style="--dd:500ms" />
+
+  <div class="lede-wrap rise" style="--i:3">
+    <p class="lede"><span class="sc">I build low-level</span> systems and production AI. I also do research on GPU systems, distributed graph learning and multi-agent LLMs, with groups at MPI-SWS, EPFL, TU Munich and Ohio State, where I’m an undergraduate in computer science.<sup aria-hidden="true">1</sup></p>
+    <p class="sidenote"><b aria-hidden="true">1</b>{education.degree}, expected {education.graduation}. GPA {education.gpa}.</p>
+  </div>
+  <p class="links rise" style="--i:4">
+    <a class="u" href="/cv/">CV</a>
+    <a class="u" href={SITE.github}>GitHub</a>
+    <a class="u" href={SITE.linkedin}>LinkedIn</a>
+    <a class="u" href={`mailto:${SITE.email}`}>Email</a>
+    <a class="u" href="/rss.xml">RSS</a>
+  </p>
+
+  <section class="section rise" style="--i:5" aria-labelledby="h-building">
+    <SectionHead id="h-building" title="Building" href="/building/" label="All projects" />
+    <ul class="rows">
+      {building.map((b) => (
+        <Row
+          href={`/building/${b.id}/`}
+          title={b.data.title}
+          desc={b.data.deck}
+          margin={b.data.marginFigure}
+          vt={`t-${b.id}`}
+          preview={{ html: previewHtml({ diagram: b.data.diagram, stat: b.data.previewStat, tagline: b.data.deck }) }}
+        />
+      ))}
+    </ul>
+  </section>
+
+  <section class="section rise" style="--i:6" aria-labelledby="h-research">
+    <SectionHead id="h-research" title="Research" href="/research/" label="All research" />
+    <ul class="rows">
+      {research.map((t) => {
+        const last = latest.get(t.id);
+        return (
+          <Row
+            href={`/research/${t.id}/`}
+            title={t.data.title}
+            desc={`${t.data.lab} · ${t.data.people.join(", ")}`}
+            margin={last ? `updated ${formatShortDay(last)}` : since(t.data.started)}
+            vt={`t-${t.id}`}
+          />
+        );
+      })}
+    </ul>
+  </section>
+
+  <section class="section rise" style="--i:7" aria-labelledby="h-writing">
+    <SectionHead id="h-writing" title="Writing" href="/rss.xml" label="RSS" />
+    {recent.length === 0
+      ? <p class="empty">The first post is coming soon.</p>
+      : (
+        <ul class="rows">
+          {recent.map((p) => (
+            <Row href={`/writing/${p.id}/`} title={p.data.title} desc={p.data.summary} margin={formatShortDay(p.data.date)} vt={`t-${p.id}`} />
+          ))}
+        </ul>
+      )}
+  </section>
+</Base>
