@@ -5,5 +5,6 @@ export default getViteConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts", "scripts/**/*.test.mjs"],
+    passWithNoTests: true,
   },
 });

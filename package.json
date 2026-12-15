@@ -30,20 +30,20 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
-    "@eslint/js": "^9.39.1",
+    "@eslint/js": "^10.0.1",
     "@fontsource/newsreader": "^5.3.1",
     "@types/node": "^24.10.1",
     "@lhci/cli": "^0.17.0",
     "@playwright/test": "^1.66.0",
     "@resvg/resvg-js": "^2.6.2",
-    "eslint": "^9.39.1",
+    "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",
     "globals": "^16.5.0",
     "node-html-parser": "^9.0.22",
     "satori": "^0.65.0",
     "sirv": "^3.0.2",
     "typescript": "~5.9.3",
-    "typescript-eslint": "^8.48.0",
+    "typescript-eslint": "^8.61.0",
     "vitest": "^5.1.2"
   }
 }
