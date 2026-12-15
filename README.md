@@ -9,7 +9,7 @@ Personal site: projects, research notes, writing, a notebook and a CV. Built wit
 | `pnpm dev` | Dev server at http://localhost:4321 |
 | `pnpm build` | Type-check, build, then generate `dist/CV.pdf` and `dist/Resume.pdf` (needs `pnpm exec playwright install chromium` once) |
 | `pnpm test` | Unit tests (Vitest) |
-| `pnpm test:e2e` | Browser tests (Playwright) |
+| `pnpm test:e2e` | Browser tests (Playwright); locally builds the site and PDFs before preview unless a server is already running |
 | `pnpm check:links` / `check:a11y` / `check:lighthouse` | Quality gates run in CI |
 | `pnpm new:update <thread> [title]` | New research update, e.g. `pnpm new:update epfl "First look"` |
 | `pnpm new:note [title]` | New notebook entry |

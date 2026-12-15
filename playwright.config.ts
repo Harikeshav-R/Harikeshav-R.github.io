@@ -7,7 +7,7 @@ export default defineConfig({
   use: { ...devices["Desktop Chrome"], baseURL: "http://localhost:4321", viewport: { width: 1365, height: 900 } },
   webServer: {
     // CI builds once before running tests; locally build here so the spec runs against fresh output.
-    command: process.env.CI ? "pnpm preview --port 4321 --ignore-lock" : "pnpm build:site && pnpm preview --port 4321 --ignore-lock",
+    command: process.env.CI ? "pnpm preview --port 4321 --ignore-lock" : "pnpm build && pnpm preview --port 4321 --ignore-lock",
     url: "http://localhost:4321",
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
