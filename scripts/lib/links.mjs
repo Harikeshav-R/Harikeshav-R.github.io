@@ -30,6 +30,20 @@ export function extractRefs(html) {
       if (v) refs.push(v);
     }
   }
+  for (const el of root.querySelectorAll("[srcset]")) {
+    const srcset = el.getAttribute("srcset");
+    let pos = 0;
+    while (pos < srcset.length) {
+      while (pos < srcset.length && /[\s,]/.test(srcset[pos])) pos++;
+      const start = pos;
+      const data = srcset.slice(pos, pos + 5).toLowerCase() === "data:";
+      while (pos < srcset.length && !/\s/.test(srcset[pos]) && (data || srcset[pos] !== ",")) pos++;
+      const url = srcset.slice(start, pos);
+      if (url && !data) refs.push(url);
+      if (data && url.endsWith(",")) continue;
+      while (pos < srcset.length && srcset[pos] !== ",") pos++;
+    }
+  }
   for (const el of root.querySelectorAll('meta[property="og:image"]')) {
     const v = el.getAttribute("content");
     if (v) refs.push(v);

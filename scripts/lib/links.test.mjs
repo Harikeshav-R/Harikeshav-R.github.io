@@ -45,6 +45,22 @@ describe("internalTarget", () => {
 });
 
 describe("checkSite", () => {
+  it("checks img and source srcset candidates while ignoring data URLs", async () => {
+    await put("index.html", '<img srcset="/img/a.png 1x, /img/b.png 2x"><source srcset="data:image/png;base64,AAAA 1x, /img/c.png 2x">');
+    await put("img/b.png");
+    await put("img/c.png");
+    expect(await checkSite(dist)).toEqual(["index.html: broken link /img/a.png"]);
+    await put("img/a.png");
+    expect(await checkSite(dist)).toEqual([]);
+  });
+  it("reports missing source srcset candidates after a data URL", async () => {
+    await put("index.html", '<source srcset="data:image/png;base64,AAAA 1x, /img/missing.png 2x">');
+    expect(await checkSite(dist)).toEqual(["index.html: broken link /img/missing.png"]);
+  });
+  it("checks candidates following a descriptorless data URL", async () => {
+    await put("index.html", '<img srcset="data:image/png;base64,AAAA, /img/missing.png">');
+    expect(await checkSite(dist)).toEqual(["index.html: broken link /img/missing.png"]);
+  });
   it("ignores canonical links but reports broken anchors", async () => {
     await put("index.html", '<link rel="canonical" href="https://harikeshav.me/missing/"><a href="/broken/">broken</a>');
     expect(await checkSite(dist)).toEqual(["index.html: broken link /broken/"]);
