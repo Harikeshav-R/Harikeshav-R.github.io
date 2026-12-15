@@ -50,11 +50,28 @@ describe("scaffoldUpdate", () => {
     expect(path.basename(a)).toBe("2026-12-20-same.mdx");
     expect(path.basename(b)).toBe("2026-12-20-same-2.mdx");
   });
+  it("reserves distinct files for concurrent updates without overwriting content", async () => {
+    const titles = ["Same", "SAME", "same", "Same!", "Same?"];
+    const files = await Promise.all(titles.map((title) =>
+      scaffoldUpdate({ root, thread: "epfl", title, date: "2026-12-20" }),
+    ));
+    expect(new Set(files).size).toBe(titles.length);
+    await Promise.all(files.map(async (file, i) => {
+      expect(await readFile(file, "utf8")).toContain(`title: ${JSON.stringify(titles[i])}`);
+    }));
+  });
   it("rejects an unknown thread and lists the known ones", async () => {
     await expect(scaffoldUpdate({ root, thread: "mpi-sw", date: "2026-12-20" })).rejects.toThrow(/epfl, tum/);
   });
   it("rejects a malformed date", async () => {
     await expect(scaffoldUpdate({ root, thread: "epfl", date: "12/20/2026" })).rejects.toThrow(/YYYY-MM-DD/);
+  });
+  it("rejects invalid calendar dates and accepts leap day", async () => {
+    for (const date of ["2026-13-40", "2026-02-30"]) {
+      await expect(scaffoldUpdate({ root, thread: "epfl", date })).rejects.toThrow(/YYYY-MM-DD/);
+    }
+    const file = await scaffoldUpdate({ root, thread: "epfl", date: "2028-02-29" });
+    expect(await readFile(file, "utf8")).toContain("date: 2028-02-29");
   });
   it("quotes titles that contain YAML-significant characters", async () => {
     const file = await scaffoldUpdate({ root, thread: "epfl", title: 'Time-slicing: "it" works', date: "2026-12-20" });

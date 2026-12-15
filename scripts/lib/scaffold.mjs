@@ -1,4 +1,4 @@
-import { access, mkdir, readdir, writeFile } from "node:fs/promises";
+import { mkdir, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 export function slugify(input) {
@@ -14,27 +14,23 @@ export function slugify(input) {
 
 export const today = () => new Date().toISOString().slice(0, 10);
 
-const exists = async (p) => {
-  try {
-    await access(p);
-    return true;
-  } catch {
-    return false;
-  }
-};
-
 function assertDate(date) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`Date must be YYYY-MM-DD, got "${date}"`);
+  const parsed = new Date(`${date}T00:00:00Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
+    throw new Error(`Date must be YYYY-MM-DD, got "${date}"`);
+  }
 }
 
-async function uniquePath(dir, base) {
-  let n = 1;
-  let file = path.join(dir, `${base}.mdx`);
-  while (await exists(file)) {
-    n += 1;
-    file = path.join(dir, `${base}-${n}.mdx`);
+async function writeUnique(dir, base, text) {
+  for (let n = 1; ; n += 1) {
+    const file = path.join(dir, `${base}${n === 1 ? "" : `-${n}`}.mdx`);
+    try {
+      await writeFile(file, text, { encoding: "utf8", flag: "wx" });
+      return file;
+    } catch (error) {
+      if (error.code !== "EEXIST") throw error;
+    }
   }
-  return file;
 }
 
 export async function threadIds(researchDir) {
@@ -52,7 +48,6 @@ export async function scaffoldUpdate({ root, thread, title = "", date = today() 
   if (!ids.includes(thread)) throw new Error(`Unknown thread "${thread}". Known threads: ${ids.join(", ")}`);
   const dir = path.join(root, "src/content/updates", thread);
   await mkdir(dir, { recursive: true });
-  const file = await uniquePath(dir, `${date}-${slugify(title) || "update"}`);
   const text = [
     "---",
     `date: ${date}`,
@@ -63,16 +58,13 @@ export async function scaffoldUpdate({ root, thread, title = "", date = today() 
     "What I worked on, in a few sentences.",
     "",
   ].join("\n");
-  await writeFile(file, text, "utf8");
-  return file;
+  return writeUnique(dir, `${date}-${slugify(title) || "update"}`, text);
 }
 
 export async function scaffoldNote({ root, title = "", date = today() }) {
   assertDate(date);
   const dir = path.join(root, "src/content/notebook");
   await mkdir(dir, { recursive: true });
-  const file = await uniquePath(dir, `${date}-${slugify(title) || "note"}`);
   const text = ["---", `date: ${date}`, titleLine(title, "Optional title"), "---", "", ""].join("\n");
-  await writeFile(file, text, "utf8");
-  return file;
+  return writeUnique(dir, `${date}-${slugify(title) || "note"}`, text);
 }
