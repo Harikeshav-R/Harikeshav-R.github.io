@@ -1,0 +1,53 @@
+---
+import { render } from "astro:content";
+import Base from "@/layouts/Base.astro";
+import PageHead from "@/components/PageHead.astro";
+import SectionHead from "@/components/SectionHead.astro";
+import Row from "@/components/Row.astro";
+import { getResearch, getUpdates } from "@/lib/collections";
+import { forThread, updateSlug } from "@/lib/updates";
+import { formatShortDay, formatShortMonthYear } from "@/lib/dates";
+
+export async function getStaticPaths() {
+  const threads = await getResearch();
+  return threads.map((entry) => ({ params: { thread: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const updates = forThread(await getUpdates(), entry.id);
+const started = formatShortMonthYear(new Date(`${d.started}-01T00:00:00Z`));
+---
+<Base title={d.title} description={`${d.lab}: ${d.title}.`} section="research" type="article" ogImage={`/og/research/${entry.id}.png`}>
+  <PageHead
+    title={d.title}
+    deck={`${d.lab} · ${d.people.join(", ")}`}
+    back={{ href: "/research/", label: "Research" }}
+    vt={`t-${entry.id}`}
+    meta={[d.location, `since ${started}`]}
+  />
+  <div class="body">
+    <div class="prose rise" style="--i:3"><Content /></div>
+    <section class="built rise" style="--i:4">
+      <h2>Tools</h2>
+      <p>{d.tools.join(", ")}.</p>
+    </section>
+    <section class="section rise" style="--i:5" aria-labelledby="h-updates">
+      <SectionHead id="h-updates" title="Updates" href="/rss.xml" label="RSS" />
+      {updates.length === 0
+        ? <p class="empty">No updates yet. The first one is coming soon.</p>
+        : (
+          <ul class="rows">
+            {updates.map((u) => (
+              <Row
+                href={`/research/${entry.id}/${updateSlug(u.id)}/`}
+                title={u.data.title ?? `Update, ${formatShortDay(u.data.date)}`}
+                margin={formatShortDay(u.data.date)}
+              />
+            ))}
+          </ul>
+        )}
+    </section>
+  </div>
+</Base>

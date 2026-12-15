@@ -1,0 +1,56 @@
+---
+import Base from "@/layouts/Base.astro";
+import PageHead from "@/components/PageHead.astro";
+import SectionHead from "@/components/SectionHead.astro";
+import Row from "@/components/Row.astro";
+import { getResearch, getUpdates } from "@/lib/collections";
+import { latestByThread, threadOf, updateSlug } from "@/lib/updates";
+import { formatShortDay, formatShortMonthYear } from "@/lib/dates";
+
+const [threads, updates] = await Promise.all([getResearch(), getUpdates()]);
+const latest = latestByThread(updates);
+const byId = new Map(threads.map((t) => [t.id, t]));
+const since = (s: string) => `since ${formatShortMonthYear(new Date(`${s}-01T00:00:00Z`))}`;
+---
+<Base title="Research" section="research" description="Active research threads in GPU systems, distributed graph learning and multi-agent LLMs, with progress updates.">
+  <PageHead title="Research" deck="Active research threads, with progress updates below." />
+
+  <section class="section rise" style="--i:3" aria-labelledby="h-threads">
+    <SectionHead id="h-threads" title="Threads" />
+    <ul class="rows">
+      {threads.map((t) => {
+        const last = latest.get(t.id);
+        return (
+          <Row
+            href={`/research/${t.id}/`}
+            title={t.data.title}
+            desc={`${t.data.lab} · ${t.data.people.join(", ")}`}
+            margin={last ? `updated ${formatShortDay(last)}` : since(t.data.started)}
+            vt={`t-${t.id}`}
+          />
+        );
+      })}
+    </ul>
+  </section>
+
+  <section class="section rise" style="--i:4" aria-labelledby="h-updates">
+    <SectionHead id="h-updates" title="Updates" href="/rss.xml" label="RSS" />
+    {updates.length === 0
+      ? <p class="empty">No updates yet. The first one is coming soon.</p>
+      : (
+        <ul class="rows">
+          {updates.map((u) => {
+            const t = byId.get(threadOf(u.id))!;
+            return (
+              <Row
+                href={`/research/${threadOf(u.id)}/${updateSlug(u.id)}/`}
+                title={u.data.title ?? t.data.title}
+                desc={u.data.title ? `${t.data.title} · ${t.data.lab}` : t.data.lab}
+                margin={formatShortDay(u.data.date)}
+              />
+            );
+          })}
+        </ul>
+      )}
+  </section>
+</Base>

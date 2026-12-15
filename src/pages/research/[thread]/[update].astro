@@ -1,0 +1,38 @@
+---
+import { render } from "astro:content";
+import Entry from "@/layouts/Entry.astro";
+import { getResearch, getUpdates } from "@/lib/collections";
+import { threadOf, updateSlug } from "@/lib/updates";
+import { formatDay, formatShortDay } from "@/lib/dates";
+import { excerpt, readingMinutes, showUpdateReadingTime } from "@/lib/text";
+
+export async function getStaticPaths() {
+  const [updates, threads] = await Promise.all([getUpdates(), getResearch()]);
+  const byId = new Map(threads.map((t) => [t.id, t]));
+  return updates.map((entry) => {
+    const thread = threadOf(entry.id);
+    return { params: { thread, update: updateSlug(entry.id) }, props: { entry, threadEntry: byId.get(thread)! } };
+  });
+}
+
+const { entry, threadEntry } = Astro.props;
+const { Content, headings } = await render(entry);
+const d = entry.data;
+const minutes = readingMinutes(entry.body ?? "");
+const title = d.title ?? `Update, ${formatShortDay(d.date)}`;
+const meta = [formatDay(d.date), ...(showUpdateReadingTime(minutes) ? [`${minutes} min read`] : [])];
+const description = excerpt(entry.body ?? "", 160) || threadEntry.data.title;
+---
+<Entry
+  title={title}
+  deck={`${threadEntry.data.title} · ${threadEntry.data.lab}`}
+  back={{ href: `/research/${threadEntry.id}/`, label: threadEntry.data.title }}
+  meta={meta}
+  headings={headings}
+  description={description}
+  section="research"
+  ogImage={`/og/research/${entry.id}.png`}
+>
+  <Content />
+  {d.next && <p class="next" slot="after"><em>Next:</em> {d.next}</p>}
+</Entry>

@@ -1,0 +1,27 @@
+---
+import Base from "@/layouts/Base.astro";
+import PageHead from "@/components/PageHead.astro";
+import Toc from "@/components/Toc.astro";
+import type { SectionKey } from "@/lib/site";
+
+interface Props {
+  title: string;
+  deck?: string;
+  back: { href: string; label: string };
+  meta?: string[];
+  headings?: { depth: number; slug: string; text: string }[];
+  description: string;
+  ogImage: string;
+  section: SectionKey;
+  vt?: string;
+}
+const { title, deck, back, meta, headings = [], description, ogImage, section, vt } = Astro.props;
+---
+<Base title={title} description={description} section={section} type="article" ogImage={ogImage}>
+  <PageHead title={title} deck={deck} back={back} meta={meta} vt={vt} />
+  <article class="body entry">
+    <Toc headings={headings} />
+    <div class="prose rise" style="--i:3"><slot /></div>
+    <slot name="after" />
+  </article>
+</Base>

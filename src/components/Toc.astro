@@ -1,0 +1,16 @@
+---
+interface Props { headings: { depth: number; slug: string; text: string }[] }
+const items = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+{items.length >= 3 && (
+  <nav class="toc rise" style="--i:3" aria-label="Contents">
+    <div class="toc-inner">
+      <h2>Contents</h2>
+      <ol>
+        {items.map((h) => (
+          <li class={h.depth === 3 ? "sub" : undefined}><a href={`#${h.slug}`}>{h.text}</a></li>
+        ))}
+      </ol>
+    </div>
+  </nav>
+)}
