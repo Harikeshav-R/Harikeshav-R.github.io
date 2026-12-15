@@ -1,0 +1,46 @@
+@page { size: Letter; margin: 0.6in; }
+
+.cv-head h1 { font-size: clamp(2.25rem, 1.4rem + 4vw, 3.25rem); }
+.contact { margin-top: 0.9rem; font-size: 1rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.15rem 1.1rem; }
+.contact a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.dl { margin-top: 0.75rem; font-size: 0.95rem; }
+
+.role { position: relative; padding-block: 0.6rem 1rem; break-inside: avoid; }
+.role h3 { font-size: 1.1875rem; font-weight: 520; }
+.role .where { font-size: 0.95rem; font-style: italic; color: var(--muted); }
+.role .dates { display: block; font-style: italic; font-size: 0.9375rem; color: var(--muted); }
+.role ul { margin: 0.5rem 0 0; padding-left: 1.1rem; font-size: 1rem; line-height: 1.5; }
+.role li + li { margin-top: 0.3rem; }
+.role .tech { margin-top: 0.5rem; font-size: 0.875rem; color: var(--muted); }
+@media (min-width: 66rem) {
+  .role .dates { position: absolute; right: calc(100% + 1.75rem); width: 8rem; text-align: right; top: 0.7rem; }
+}
+
+.cv-list { list-style: none; padding: 0; margin: 0; font-size: 1rem; line-height: 1.5; }
+.cv-list li { padding-block: 0.3rem; break-inside: avoid; }
+.cv-list .yr { font-style: italic; color: var(--muted); margin-right: 0.5em; font-variant-numeric: tabular-nums; }
+.cv-list a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.cv-list .sub { display: block; font-size: 0.875rem; color: var(--muted); }
+.skills { margin: 0; font-size: 1rem; line-height: 1.5; }
+.skills dt { font-weight: 520; margin-top: 0.5rem; }
+.skills dd { margin: 0; color: var(--muted); }
+
+@media print {
+  body:has(.cv-head) .strip, body:has(.cv-head) .rule2, body:has(.cv-head) .foot { display: none; }
+  main .cv-head { padding: 0; }
+  main .cv-head h1 { font-size: 22pt; }
+  main .cv-head .deck { margin-top: 0.2rem; font-size: 11pt; }
+  main .contact { margin-top: 0.3rem; font-size: 9pt; }
+  main .section { margin-top: 0.75rem; }
+  main .sh { margin-bottom: 0.25rem; break-after: avoid; }
+  main .role { padding-block: 0.15rem 0.3rem; }
+  main .role h3 { font-size: 10.5pt; }
+  main .role .dates, main .role .where, main .role .tech { font-size: 9pt; }
+  main .role ul, main .cv-list, main .skills { font-size: 9.5pt; line-height: 1.22; }
+  main .role ul { margin-top: 0.2rem; }
+  main .role li + li { margin-top: 0.1rem; }
+  main .role .tech { margin-top: 0.2rem; }
+  main .cv-list li { padding-block: 0.15rem; }
+  main .cv-list .sub { font-size: 9pt; }
+  main .skills dt { margin-top: 0.2rem; break-after: avoid; }
+}

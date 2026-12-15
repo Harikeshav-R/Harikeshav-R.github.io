@@ -1,0 +1,82 @@
+---
+import "@/styles/cv.css";
+import Base from "@/layouts/Base.astro";
+import SectionHead from "@/components/SectionHead.astro";
+import CvRole from "@/components/CvRole.astro";
+import { SITE } from "@/lib/site";
+import { education } from "@/data/education";
+import { industry, pastResearch, awards, skills } from "@/data/cv";
+import { researchRoles, sortRoles } from "@/lib/cv";
+import { getBuilding, getResearch } from "@/lib/collections";
+
+const [building, threads] = await Promise.all([getBuilding(), getResearch()]);
+const industryRoles = sortRoles(industry);
+const researchList = researchRoles(threads, pastResearch);
+---
+<Base
+  title="CV"
+  section="cv"
+  col="44rem"
+  description="Curriculum vitae of Harikeshav Rameshkumar: industry experience, research, education, selected projects, awards and skills."
+  ogImage="/og/cv.png"
+>
+  <header class="mast cv-head">
+    <h1 data-drift="0.14">{SITE.name}</h1>
+    <p class="deck rise" data-drift="0.08" style="--i:2">Curriculum vitae</p>
+    <p class="contact rise" style="--i:3">
+      <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      <a href={SITE.github}>github.com/Harikeshav-R</a>
+      <a href={SITE.linkedin}>linkedin.com/in/harikeshav-rameshkumar</a>
+      <a href={SITE.url}>harikeshav.me</a>
+    </p>
+    <p class="dl rise no-print" style="--i:3"><a class="u" href="/CV.pdf" download>Download PDF</a></p>
+  </header>
+  <hr class="thin draw" style="--dd:400ms" />
+
+  <section class="section" id="industry" aria-labelledby="h-industry">
+    <SectionHead id="h-industry" title="Industry experience" />
+    {industryRoles.map((r) => <CvRole role={r} />)}
+  </section>
+
+  <section class="section" id="research" aria-labelledby="h-research">
+    <SectionHead id="h-research" title="Research" />
+    {researchList.map((r) => <CvRole role={r} />)}
+  </section>
+
+  <section class="section" id="education" aria-labelledby="h-education">
+    <SectionHead id="h-education" title="Education" />
+    <article class="role">
+      <span class="dates">Expected {education.graduation}</span>
+      <h3>{education.degree}, {education.school}</h3>
+      <p class="where">{education.location} · GPA {education.gpa}</p>
+      <ul>{education.honors.map((h) => <li>{h}</li>)}</ul>
+      <p class="tech">Coursework: {education.coursework.join(", ")}.</p>
+    </article>
+  </section>
+
+  <section class="section" id="projects" aria-labelledby="h-projects">
+    <SectionHead id="h-projects" title="Selected projects" />
+    <ul class="cv-list">
+      {building.map((b) => (
+        <li>
+          <a href={`/building/${b.id}/`}>{b.data.title}</a>. {b.data.deck}.
+          <span class="sub">{b.data.stack.join(", ")}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section" id="awards" aria-labelledby="h-awards">
+    <SectionHead id="h-awards" title="Awards" />
+    <ul class="cv-list">
+      {awards.map((a) => <li><span class="yr">{a.year}</span>{a.line}</li>)}
+    </ul>
+  </section>
+
+  <section class="section" id="skills" aria-labelledby="h-skills">
+    <SectionHead id="h-skills" title="Skills" />
+    <dl class="skills">
+      {skills.map((s) => (<><dt>{s.category}</dt><dd>{s.items.join(", ")}</dd></>))}
+    </dl>
+  </section>
+</Base>

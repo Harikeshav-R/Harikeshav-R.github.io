@@ -1,0 +1,13 @@
+---
+import { datesOf, type Role } from "@/lib/cv";
+interface Props { role: Role }
+const { role: r } = Astro.props;
+const where = [r.team, r.location].filter(Boolean).join(" · ");
+---
+<article class="role">
+  <span class="dates">{datesOf(r)}</span>
+  <h3>{r.role}, {r.org}</h3>
+  <p class="where">{where}</p>
+  <ul>{r.bullets.map((b) => <li>{b}</li>)}</ul>
+  <p class="tech">{r.tech.join(", ")}</p>
+</article>
