@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harikeshav Rameshkumar — mockup C: Ledger</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  :root { --col: 50rem; }
+  .top { margin-bottom: 3.5rem; }
+  .intro { font-size: 1.3125rem; line-height: 1.5; max-width: 38rem; }
+  .links { margin-top: 1.25rem; }
+  section { margin-top: 3.75rem; }
+  .cap {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding-bottom: 0.45rem; border-bottom: 1px solid var(--ink);
+  }
+  .cap h2 { font-size: 1rem; font-weight: 560; }
+  .cap .meta a:hover { color: var(--ink); }
+  .row { border-bottom: 1px solid var(--rule); }
+  .row > a {
+    display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.6fr) 7.5rem;
+    gap: 1rem; align-items: baseline; padding-block: 0.7rem;
+  }
+  .row .t { font-weight: 520; }
+  .row .c { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); line-height: 1.5; }
+  .row .r { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+  .row:hover .r { color: var(--accent); }
+  .row .arrow { margin-left: 0.3rem; }
+  .empty { padding-block: 0.7rem; border-bottom: 1px solid var(--rule); color: var(--muted); }
+  @media (max-width: 40rem) {
+    .row > a { grid-template-columns: 1fr auto; row-gap: 0.1rem; align-items: start; }
+    .row .c { grid-column: 1 / -1; grid-row: 2; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top rise" style="--i:0">
+    <a class="name" href="#">Harikeshav Rameshkumar</a>
+    <nav aria-label="Primary">
+      <a href="#">Building</a><a href="#">Research</a><a href="#">Writing</a><a href="#">Notebook</a><a href="#">CV</a>
+      <a href="#">Search<kbd>⌘K</kbd></a>
+    </nav>
+  </header>
+
+  <main>
+    <p class="intro rise" style="--i:1">I build low-level systems and production AI. I also do research on GPU systems, distributed graph learning and multi-agent LLMs, with groups at MPI-SWS, EPFL, TU Munich and Ohio State, where I’m an undergraduate in computer science.</p>
+    <p class="links rise" style="--i:2">
+      <a class="u" href="#">CV</a><a class="u" href="#">GitHub</a><a class="u" href="#">LinkedIn</a><a class="u" href="#">Email</a><a class="u" href="#">RSS</a>
+    </p>
+
+    <section class="rise" style="--i:3" aria-labelledby="h-building">
+      <div class="cap"><h2 id="h-building">Building</h2><span class="meta"><a href="#">5 projects →</a></span></div>
+      <ul class="rows">
+        <li class="row" data-preview="penumbra-fhe"><a href="#"><span class="t">Penumbra-FHE<span class="arrow">→</span></span><span class="c">Rust · tfhe-rs · PyO3 · ONNX</span><span class="r">8 ops mapped</span></a></li>
+        <li class="row" data-preview="leap"><a href="#"><span class="t">LEAP<span class="arrow">→</span></span><span class="c">C++20 · AVX2/NEON · Linux kernel module</span><span class="r">4× smaller</span></a></li>
+        <li class="row" data-preview="understudy"><a href="#"><span class="t">Understudy<span class="arrow">→</span></span><span class="c">Python · Kubernetes · Z3 · LangGraph</span><span class="r">Z3 veto</span></a></li>
+        <li class="row" data-preview="distill"><a href="#"><span class="t">Distill<span class="arrow">→</span></span><span class="c">PyTorch · BERT · FastAPI · NextHacks 3rd</span><span class="r">−68% tokens</span></a></li>
+        <li class="row" data-preview="rssi-prediction"><a href="#"><span class="t">RSSI Prediction<span class="arrow">→</span></span><span class="c">Python · scikit-learn · TensorFlow</span><span class="r">R² 0.975</span></a></li>
+      </ul>
+    </section>
+
+    <section class="rise" style="--i:4" aria-labelledby="h-research">
+      <div class="cap"><h2 id="h-research">Research</h2><span class="meta"><a href="#">4 threads →</a></span></div>
+      <ul class="rows">
+        <li class="row"><a href="#"><span class="t">Distributed graph learning<span class="arrow">→</span></span><span class="c">MPI-SWS · Bindschaedler</span><span class="r">since Nov 2026</span></a></li>
+        <li class="row"><a href="#"><span class="t">Multi-agent LLM systems<span class="arrow">→</span></span><span class="c">Ohio State · Ekici, Nourzad</span><span class="r">since Nov 2026</span></a></li>
+        <li class="row"><a href="#"><span class="t">GPU sharing, robotic learning<span class="arrow">→</span></span><span class="c">EPFL · Kashyap, Zheng</span><span class="r">since Oct 2026</span></a></li>
+        <li class="row"><a href="#"><span class="t">GPU TLB characterization<span class="arrow">→</span></span><span class="c">TU Munich · Schulz, Vanecek</span><span class="r">since Oct 2026</span></a></li>
+      </ul>
+    </section>
+
+    <section class="rise" style="--i:5" aria-labelledby="h-writing">
+      <div class="cap"><h2 id="h-writing">Writing</h2><span class="meta"><a href="#">RSS →</a></span></div>
+      <p class="empty">First post coming soon.</p>
+    </section>
+  </main>
+
+  <footer class="foot rise" style="--i:6">
+    <div class="l"><a href="#">r.harikeshav@icloud.com</a><a href="#">GitHub</a><a href="#">LinkedIn</a><a href="#">RSS</a></div>
+    <div>Columbus, Ohio</div>
+  </footer>
+</div>
+<script src="preview.js"></script>
+</body>
+</html>

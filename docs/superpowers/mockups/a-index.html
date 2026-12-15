@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harikeshav Rameshkumar — mockup A: Index</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .intro { font-size: 1.3125rem; line-height: 1.5; max-width: 34rem; }
+  .intro + .intro { margin-top: 1rem; }
+  .links { margin-top: 1.5rem; }
+  section { margin-top: 4rem; }
+  section > h2 {
+    font-size: 1rem; font-weight: 400; font-style: italic; color: var(--muted);
+    margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: baseline;
+  }
+  section > h2 a { font-style: normal; font-size: 0.9rem; }
+  .row { padding-block: 0.65rem; }
+  .row .t { font-weight: 520; }
+  .row .d { display: block; color: var(--muted); font-size: 1rem; line-height: 1.4; margin-top: 0.1rem; }
+  .row .m { margin-bottom: 0.15rem; }
+  @media (min-width: 66rem) { .row .m { margin-bottom: 0; } .row .m.margin { top: calc(0.65rem + 0.32em); } }
+  .empty { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top rise" style="--i:0">
+    <a class="name" href="#">Harikeshav Rameshkumar</a>
+    <nav aria-label="Primary">
+      <a href="#">Building</a><a href="#">Research</a><a href="#">Writing</a><a href="#">Notebook</a><a href="#">CV</a>
+      <a href="#">Search<kbd>⌘K</kbd></a>
+    </nav>
+  </header>
+
+  <main>
+    <p class="intro rise" style="--i:1">I build low-level systems and production AI. I also do research on GPU systems, distributed graph learning and multi-agent LLMs, with groups at MPI-SWS, EPFL, TU Munich and Ohio State, where I’m an undergraduate in computer science.</p>
+    <p class="links rise" style="--i:2">
+      <a class="u" href="#">CV</a><a class="u" href="#">GitHub</a><a class="u" href="#">LinkedIn</a><a class="u" href="#">Email</a><a class="u" href="#">RSS</a>
+    </p>
+
+    <section class="rise" style="--i:3" aria-labelledby="h-building">
+      <h2 id="h-building">Building <a class="u" href="#">All</a></h2>
+      <ul class="rows">
+        <li class="row" data-preview="penumbra-fhe"><a href="#"><span class="m margin mono">8 ops</span><span class="t">Penumbra-FHE</span><span class="arrow">→</span><span class="d">Machine-learning inference that never leaves ciphertext, in Rust</span></a></li>
+        <li class="row" data-preview="leap"><a href="#"><span class="m margin mono">4× smaller</span><span class="t">LEAP</span><span class="arrow">→</span><span class="d">Runs Llama 3 70B across a ring of consumer devices, in C++20</span></a></li>
+        <li class="row" data-preview="understudy"><a href="#"><span class="m margin mono">Z3 SMT</span><span class="t">Understudy</span><span class="arrow">→</span><span class="d">An incident-response agent whose actions are vetoed by a formal safety check</span></a></li>
+        <li class="row" data-preview="distill"><a href="#"><span class="m margin mono">68% fewer tokens</span><span class="t">Distill</span><span class="arrow">→</span><span class="d">Prompt compression with a fine-tuned BERT classifier; 3rd place, NextHacks 2026</span></a></li>
+        <li class="row" data-preview="rssi-prediction"><a href="#"><span class="m margin mono">R² 0.975</span><span class="t">RSSI Prediction</span><span class="arrow">→</span><span class="d">Predicting indoor Wi-Fi signal strength without a site survey</span></a></li>
+      </ul>
+    </section>
+
+    <section class="rise" style="--i:4" aria-labelledby="h-research">
+      <h2 id="h-research">Research <a class="u" href="#">All</a></h2>
+      <ul class="rows">
+        <li class="row"><a href="#"><span class="m margin mono">Nov 2026 –</span><span class="t">Distributed graph learning</span><span class="arrow">→</span><span class="d">Max Planck Institute for Software Systems · Dr. Laurent Bindschaedler</span></a></li>
+        <li class="row"><a href="#"><span class="m margin mono">Nov 2026 –</span><span class="t">Resource-aware multi-agent LLM systems</span><span class="arrow">→</span><span class="d">Ohio State · Dr. Eylem Ekici, Atena Nourzad</span></a></li>
+        <li class="row"><a href="#"><span class="m margin mono">Oct 2026 –</span><span class="t">GPU resource sharing for robotic learning</span><span class="arrow">→</span><span class="d">EPFL · Dr. Sanidhya Kashyap, Haodong Zheng</span></a></li>
+        <li class="row"><a href="#"><span class="m margin mono">Oct 2026 –</span><span class="t">GPU TLB characterization</span><span class="arrow">→</span><span class="d">TU Munich · Dr. Martin Schulz, Stepan Vanecek</span></a></li>
+      </ul>
+    </section>
+
+    <section class="rise" style="--i:5" aria-labelledby="h-writing">
+      <h2 id="h-writing">Writing <a class="u" href="#">RSS</a></h2>
+      <p class="empty">First post coming soon.</p>
+    </section>
+  </main>
+
+  <footer class="foot rise" style="--i:6">
+    <div class="l"><a href="#">r.harikeshav@icloud.com</a><a href="#">GitHub</a><a href="#">LinkedIn</a><a href="#">RSS</a></div>
+    <div>Columbus, Ohio</div>
+  </footer>
+</div>
+<script src="preview.js"></script>
+</body>
+</html>

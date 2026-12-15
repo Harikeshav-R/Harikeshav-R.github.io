@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harikeshav Rameshkumar — mockup B: Letter</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  :root { --col: 42rem; }
+  .letter { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.0625rem); line-height: 1.32; letter-spacing: -0.012em; font-weight: 400; text-wrap: pretty; }
+  .letter + .letter { margin-top: 1.1em; }
+  .letter .u { color: var(--ink); background-image: linear-gradient(var(--accent), var(--accent)); text-decoration: none; }
+  .letter .u:hover, .letter .u:focus-visible { color: var(--accent); }
+  .sub { margin-top: 3.5rem; display: grid; gap: 2.25rem; font-size: 1rem; }
+  .sub h2 { font-size: 0.9rem; font-weight: 400; font-style: italic; color: var(--muted); margin-bottom: 0.4rem; }
+  .sub ul { list-style: none; margin: 0; padding: 0; }
+  .sub li { padding-block: 0.1rem; }
+  .sub li .m { color: var(--muted); }
+  .sub .empty { color: var(--muted); }
+  .closing { margin-top: 3rem; font-size: 1rem; }
+  .row .arrow { margin-left: 0.3rem; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top rise" style="--i:0">
+    <a class="name" href="#">Harikeshav Rameshkumar</a>
+    <nav aria-label="Primary">
+      <a href="#">Building</a><a href="#">Research</a><a href="#">Writing</a><a href="#">Notebook</a><a href="#">CV</a>
+      <a href="#">Search<kbd>⌘K</kbd></a>
+    </nav>
+  </header>
+
+  <main>
+    <p class="letter rise" style="--i:1">I build low-level systems and production AI. Lately that has meant
+      <a class="u" href="#" data-preview="leap">a distributed inference engine in C++20</a>
+      that runs Llama 3 70B across consumer hardware, and
+      <a class="u" href="#" data-preview="penumbra-fhe">an encrypted ML runtime in Rust</a>
+      that never sees plaintext.</p>
+
+    <p class="letter rise" style="--i:2">I’m an undergraduate in computer science at Ohio State, and I do research with four groups: on
+      <a class="u" href="#">distributed graph learning</a> at MPI-SWS,
+      <a class="u" href="#">multi-agent LLM systems</a> at Ohio State,
+      <a class="u" href="#">GPU sharing for robotic learning</a> at EPFL, and
+      <a class="u" href="#">GPU TLBs</a> at TU Munich.</p>
+
+    <div class="sub rise" style="--i:3">
+      <div>
+        <h2>Building</h2>
+        <ul class="rows">
+          <li class="row" data-preview="penumbra-fhe"><a href="#">Penumbra-FHE<span class="arrow">→</span></a></li>
+          <li class="row" data-preview="leap"><a href="#">LEAP<span class="arrow">→</span></a></li>
+          <li class="row" data-preview="understudy"><a href="#">Understudy<span class="arrow">→</span></a></li>
+          <li class="row" data-preview="distill"><a href="#">Distill<span class="arrow">→</span></a></li>
+          <li class="row" data-preview="rssi-prediction"><a href="#">RSSI Prediction<span class="arrow">→</span></a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Writing</h2>
+        <p class="empty">First post coming soon.</p>
+      </div>
+    </div>
+
+    <p class="closing rise" style="--i:4">
+      <a class="u" href="#">Read my CV</a>, or find me on
+      <a class="u" href="#">GitHub</a> and <a class="u" href="#">LinkedIn</a>.
+    </p>
+  </main>
+
+  <footer class="foot rise" style="--i:5">
+    <div class="l"><a href="#">r.harikeshav@icloud.com</a><a href="#">RSS</a></div>
+    <div>Columbus, Ohio</div>
+  </footer>
+</div>
+<script src="preview.js"></script>
+</body>
+</html>
