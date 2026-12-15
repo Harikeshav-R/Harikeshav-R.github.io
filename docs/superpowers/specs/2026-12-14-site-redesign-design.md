@@ -27,13 +27,14 @@ Success criteria:
 | `/research/<thread>` | Fixed summary on top, reverse-chron update log below |
 | `/research/<thread>/<update>` | One update (sub-page) |
 | `/writing`, `/writing/<slug>` | Blog. Launch state: empty-state page ("First post coming soon", RSS link). All four existing posts are deleted |
+| `/notebook`, `/notebook/<slug>` | Non-work space for anything: thoughts, photos, music, links, hobbies. Reverse-chron list (date, title or first line). Empty state at launch. Not shown on Home |
 | `/cv` | HTML CV with print stylesheet; downloadable PDF |
 | `/CV.pdf`, `/Resume.pdf` | Generated CV PDF (same bytes). `/Resume.pdf` kept so previously emailed links keep working |
 | `/now` | Drafted by the agent from current research threads/coursework; carries "Updated <month year>" |
-| `/rss.xml` | One feed, categorized: `writing` + `research-update` |
+| `/rss.xml` | One feed, categorized: `writing` + `research-update`. Notebook entries are not in the feed at launch |
 | `404` | Designed 404 |
 
-Header nav: plain text links — Building · Research · Writing · CV · Search. Name (wordmark) links home. Writing stays in nav and Home with an empty state at launch (owner decision).
+Header nav: plain text links — Building · Research · Writing · Notebook · CV · Search. Name (wordmark) links home. Writing stays in nav and Home with an empty state at launch (owner decision).
 
 Removed: 17 projects (everywhere on the site and CV project list), IIT Madras as a Research entry (CV only), three of four blog posts plus the Spartan post (all four deleted), old URLs (not preserved, no redirects), splash, Neovim chrome, ASCII headshot, `public/Headshot.jpg`, `public/Resume-Research.pdf`, `public/Resume-Corporate.pdf`.
 
@@ -65,6 +66,7 @@ Hackathon wins remain as plain lines in CV "Awards" (event + placement), with no
 - Update format: date, optional title, freeform MDX body (code, SVG, images allowed), optional "Next" line. No tags, no comments. Reading time shown only when > 3 min.
 - Authoring: `pnpm new:update <thread>` scaffolds `src/content/research/<thread>/<date>-<slug>.mdx`.
 - Blog post features: date, reading time, desktop-margin TOC, footnotes, Shiki code. No tags, comments, or newsletter. Year-grouped list.
+- Notebook entries: date, optional title, freeform MDX body (text, images, embeds as plain links). Images go through Astro's image pipeline. Same typography and column as Writing; no reading time, TOC, or tags. Authoring: `pnpm new:note [slug]` scaffolds `src/content/notebook/<date>-<slug>.mdx`. Name chosen as plain and unlabeled-by-topic; renaming is a one-line route/nav change.
 
 ## 6. CV
 
@@ -76,7 +78,7 @@ Hackathon wins remain as plain lines in CV "Awards" (event + placement), with no
 
 ## 7. Technical design
 
-- Framework: Astro (static output), MDX, content collections (`building`, `research`, `updates`, `writing`), Shiki, GitHub Pages, pnpm. React island for search only. Motion library (`motion`, not `framer-motion`) only where a hover preview needs it; prefer CSS/View Transitions otherwise.
+- Framework: Astro (static output), MDX, content collections (`building`, `research`, `updates`, `writing`, `notebook`), Shiki, GitHub Pages, pnpm. React island for search only. Motion library (`motion`, not `framer-motion`) only where a hover preview needs it; prefer CSS/View Transitions otherwise.
 - Replaces the custom Vite router, prerender script, and `vite/*` MDX plugins. The existing remark TOC and heading-slug logic is reused where Astro's defaults do not cover it.
 - Build outputs: static pages, `rss.xml`, `sitemap.xml`, `robots.txt`, `CNAME`, per-page generated typographic OG images, `CV.pdf`, `Resume.pdf`.
 - Print stylesheet applies to `/cv` and to posts.
