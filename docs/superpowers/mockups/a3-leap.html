@@ -9,6 +9,7 @@
   try { if (document.referrer && new URL(document.referrer).origin === location.origin) document.documentElement.classList.add("nav"); } catch (e) {}
 </script>
 <link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="vendor/lenis.css">
 <link rel="stylesheet" href="motion.css">
 <style>
   :root { --col: 40rem; }
@@ -59,7 +60,7 @@
 
   <header class="mast">
     <a class="back u" href="a3-motion.html" style="color:inherit">← Building</a>
-    <h1 style="view-transition-name:t-leap">LEAP</h1>
+    <h1 data-drift="0.14" style="view-transition-name:t-leap">LEAP</h1>
     <p class="deck rise" style="--i:2">Runs Llama 3 70B across a ring of consumer devices, in C++20.</p>
   </header>
   <hr class="thin draw" style="--dd:400ms">
@@ -95,6 +96,7 @@
   </footer>
 </div>
 <script src="preview.js"></script>
+<script src="vendor/lenis.min.js"></script>
 <script src="motion.js"></script>
 </body>
 </html>

@@ -9,6 +9,7 @@
   try { if (document.referrer && new URL(document.referrer).origin === location.origin) document.documentElement.classList.add("nav"); } catch (e) {}
 </script>
 <link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="vendor/lenis.css">
 <link rel="stylesheet" href="motion.css">
 <style>
   :root { --col: 40rem; }
@@ -80,8 +81,8 @@
   <hr class="rule2 draw" style="--dd:0ms">
 
   <header class="mast">
-    <h1><span class="ln" style="--d:0"><span>Harikeshav</span></span><span class="ln" style="--d:1"><span>Rameshkumar</span></span></h1>
-    <p class="deck rise" style="--i:2">Low-level systems, production AI, and research on GPU and machine-learning systems.</p>
+    <h1 data-drift="0.14"><span class="ln" style="--d:0"><span>Harikeshav</span></span><span class="ln" style="--d:1"><span>Rameshkumar</span></span></h1>
+    <p class="deck rise" data-drift="0.08" style="--i:2">Low-level systems, production AI, and research on GPU and machine-learning systems.</p>
   </header>
   <hr class="thin draw" style="--dd:500ms">
 
@@ -130,6 +131,7 @@
   </footer>
 </div>
 <script src="preview.js"></script>
+<script src="vendor/lenis.min.js"></script>
 <script src="motion.js"></script>
 </body>
 </html>

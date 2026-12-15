@@ -1,5 +1,6 @@
-// Throwaway mockup script: custom cursor and scroll-drawn rules.
+// Throwaway mockup script: custom cursor, scroll-drawn rules, heavy inertial scroll (Lenis).
 (() => {
+let refreshCursor = () => {};
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
@@ -55,12 +56,17 @@ if (fine && !reduce) {
     return "";
   };
 
+  const setMode = (t) => {
+    cur.className = (shown ? "on " : "") + mode(t) + (cur.classList.contains("down") ? " down" : "");
+  };
+  // Content moves under a still pointer while inertial scrolling; re-evaluate what is under it.
+  refreshCursor = () => { if (shown) setMode(document.elementFromPoint(x, y)); };
+
   addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
     x = e.clientX; y = e.clientY;
     show();
-    const m = mode(e.target);
-    cur.className = (shown ? "on " : "") + m + (cur.classList.contains("down") ? " down" : "");
+    setMode(e.target);
     if (!raf) raf = requestAnimationFrame(draw);
   }, { passive: true });
   addEventListener("pointerdown", () => cur.classList.add("down"));
@@ -76,5 +82,25 @@ if (fine && !reduce) {
     show();
     if (!raf) raf = requestAnimationFrame(draw);
   }
+}
+
+// Heavy, smooth scroll: low lerp so the page keeps coasting after the wheel stops.
+// Native touch scrolling is left alone. Skipped entirely under reduced motion.
+if (!reduce && typeof Lenis === "function") {
+  const lenis = new Lenis({
+    autoRaf: true,
+    lerp: 0.055,
+    wheelMultiplier: 0.85,
+    anchors: true,
+    stopInertiaOnNavigate: true,
+  });
+  window.__lenis = lenis;
+  const drift = [...document.querySelectorAll("[data-drift]")];
+  const preview = document.getElementById("preview");
+  lenis.on("scroll", ({ scroll, velocity }) => {
+    for (const el of drift) el.style.translate = `0 ${(scroll * Number(el.dataset.drift)).toFixed(2)}px`;
+    if (Math.abs(velocity) > 0.4) preview?.classList.remove("on");
+    refreshCursor();
+  });
 }
 })();

@@ -81,6 +81,9 @@ document.querySelectorAll("[data-preview]").forEach((el) => {
     place(e); x = tx; y = ty; pv.style.transform = `translate(${x}px, ${y}px)`;
     pv.classList.add("on");
   });
-  el.addEventListener("pointermove", place);
+  el.addEventListener("pointermove", (e) => {
+    place(e);
+    if (!reduce && e.pointerType === "mouse") pv.classList.add("on");
+  });
   el.addEventListener("pointerleave", () => pv.classList.remove("on"));
 });
