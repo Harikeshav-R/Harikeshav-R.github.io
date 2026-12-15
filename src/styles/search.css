@@ -10,7 +10,7 @@
 .search input:focus-visible { outline-offset: -2px; }
 .search ul { list-style: none; margin: 0; padding: 0.35rem 0; max-height: 50vh; overflow-y: auto; }
 .search li a { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 1.1rem; }
-.search li[aria-selected="true"] { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.search li a[aria-selected="true"] { background: color-mix(in srgb, var(--ink) 7%, transparent); }
 .search li .k { color: var(--muted); font-style: italic; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55%; }
 .search li.none { padding: 0.6rem 1.1rem; color: var(--muted); font-style: italic; }
 .search-help { margin: 0; padding: 0.55rem 1.1rem; border-top: 1px solid var(--rule); display: flex; gap: 1.25rem; font: 0.7rem var(--mono); color: var(--muted); }

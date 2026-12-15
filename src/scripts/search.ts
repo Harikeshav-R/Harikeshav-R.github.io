@@ -43,10 +43,11 @@ export function initSearch(): void {
     list.replaceChildren(
       ...results.map((r, i) => {
         const li = document.createElement("li");
-        li.id = `s-${i}`;
-        li.setAttribute("role", "option");
-        li.setAttribute("aria-selected", String(i === active));
+        li.setAttribute("role", "presentation");
         const a = document.createElement("a");
+        a.id = `s-${i}`;
+        a.setAttribute("role", "option");
+        a.setAttribute("aria-selected", String(i === active));
         a.href = r.url;
         a.tabIndex = -1;
         if (r.url.endsWith(".pdf")) a.download = "";
@@ -68,7 +69,7 @@ export function initSearch(): void {
   const select = (i: number) => {
     if (i === active || results.length === 0) return;
     active = (i + results.length) % results.length;
-    list.querySelectorAll("li").forEach((li, n) => li.setAttribute("aria-selected", String(n === active)));
+    list.querySelectorAll('[role="option"]').forEach((option, n) => option.setAttribute("aria-selected", String(n === active)));
     input.setAttribute("aria-activedescendant", `s-${active}`);
     list.children[active]?.scrollIntoView({ block: "nearest" });
   };

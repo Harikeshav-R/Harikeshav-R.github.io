@@ -14,7 +14,7 @@ const { section, home = false } = Astro.props;
     {NAV.map((n) => (
       <a href={n.href} aria-current={section === n.key ? "page" : undefined}>{n.label}</a>
     ))}
-    <button type="button" class="search-open" data-search-open aria-label="Search">Search<kbd aria-hidden="true">⌘K</kbd></button>
+    <button type="button" class="search-open" data-search-open>Search <kbd>⌘K</kbd></button>
   </nav>
 </div>
 <hr class="rule2 draw" style="--dd:0ms" />

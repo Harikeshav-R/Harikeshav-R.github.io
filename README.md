@@ -1,55 +1,31 @@
 # harikeshav.me
 
-My personal site — a Neovim-themed portfolio. Built from scratch with React + Vite +
-Tailwind, styled after [Neovim](https://neovim.io/) and the
-[Catppuccin](https://github.com/catppuccin/catppuccin) colorscheme.
+Personal site: projects, research notes, writing, a notebook and a CV. Built with Astro and plain CSS, deployed to GitHub Pages.
 
-## Features
+## Commands
 
-- **Neovim chrome** — neo-tree file sidebar, buffer tabs, a Lualine-style statusline,
-  and which-key hints.
-- **Telescope command palette** — fuzzy-find any section, project, or link
-  (`Ctrl/Cmd+P` or `/`).
-- **Vim-ish keybinds** — `g1`–`g6` to jump between sections, `t` to toggle theme.
-- **Catppuccin Mocha (dark) ⇄ Latte (light)** with a live theme swap.
-- **Live ASCII headshot** — the portrait is rendered to ASCII art client-side on a
-  canvas.
-- **alpha-nvim splash** on first load, `prefers-reduced-motion` respected throughout.
+| Command | What it does |
+|---|---|
+| `pnpm dev` | Dev server at http://localhost:4321 |
+| `pnpm build` | Type-check, build, then generate `dist/CV.pdf` and `dist/Resume.pdf` (needs `pnpm exec playwright install chromium` once) |
+| `pnpm test` | Unit tests (Vitest) |
+| `pnpm test:e2e` | Browser tests (Playwright) |
+| `pnpm check:links` / `check:a11y` / `check:lighthouse` | Quality gates run in CI |
+| `pnpm new:update <thread> [title]` | New research update, e.g. `pnpm new:update epfl "First look"` |
+| `pnpm new:note [title]` | New notebook entry |
 
-## Stack
+## Writing content
 
-React 19 · TypeScript · Vite 7 · Tailwind CSS v4 · Framer Motion · lucide-react ·
-JetBrains Mono
+- **Research update:** `pnpm new:update <thread> [title]` creates `src/content/updates/<thread>/<date>-<slug>.mdx`. Threads are the file names in `src/content/research/` (`mpi-sws`, `osu`, `epfl`, `tum`). Write MDX, commit, push. A mistyped thread folder fails the build.
+- **Blog post:** add `src/content/writing/<date>-<slug>.mdx` with `title`, `summary`, `date`.
+- **Notebook entry:** `pnpm new:note`. Images next to the file are optimized when referenced as `![alt](./photo.jpg)`.
+- **Project or research page:** edit `src/content/building/*.mdx` or `src/content/research/*.mdx`.
+- **CV:** industry roles, awards and skills live in `src/data/cv.ts`; education in `src/data/education.ts`. Research roles come from `src/content/research/*.mdx` (`cv:` block) and projects from `src/content/building/*.mdx`.
+- **/now:** edit `src/pages/now.astro` and bump `UPDATED`.
+- `draft: true` or a future `date` hides an entry everywhere; a nightly rebuild publishes future-dated entries on their day.
 
-## Develop
+## Notes
 
-```bash
-pnpm install
-pnpm dev        # dev server
-pnpm build      # typecheck + production build → dist/
-pnpm preview    # serve the production build
-pnpm lint       # eslint
-```
-
-## Structure
-
-```
-src/
-  components/           # nvim chrome (Sidebar, BufferTabs, StatusLine, CommandPalette, …)
-    sections/           # About, Experience, Projects, Skills, Awards, Contact
-  data/                 # content: profile, experience, projects, awards (+ types)
-  lib/                  # sections model, theme + scroll-spy hooks, helpers
-```
-
-All site content lives in `src/data/` — editing those files updates the sidebar tree,
-command palette, and statusline automatically.
-
-## Deploy
-
-Deployed to [harikeshav.me](https://harikeshav.me) via GitHub Pages
-(custom domain from `public/CNAME`).
-
-Deployment is automated: every push to `main` triggers
-[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which builds
-the site and publishes it to GitHub Pages. No manual step is required — you can
-also trigger a deploy manually from the repo's **Actions** tab.
+- `/Resume.pdf` is the same file as `/CV.pdf` (older emailed links keep working).
+- Motion (smooth scroll, custom cursor, page transitions, row preview) switches off under `prefers-reduced-motion`; the cursor and preview are fine-pointer only.
+- Deploys: every push to `main` builds, runs all checks and publishes to GitHub Pages (`public/CNAME`).
