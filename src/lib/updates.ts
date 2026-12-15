@@ -7,7 +7,9 @@ export interface Dated extends WithId {
 
 export function threadOf(id: string): string {
   const i = id.indexOf("/");
-  if (i <= 0 || i === id.length - 1) throw new Error(`Update id "${id}" must look like <thread>/<file>`);
+  if (i <= 0 || i === id.length - 1 || id.indexOf("/", i + 1) !== -1) {
+    throw new Error(`Update id "${id}" must look like <thread>/<file>`);
+  }
   return id.slice(0, i);
 }
 

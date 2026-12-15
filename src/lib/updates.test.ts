@@ -13,6 +13,12 @@ describe("threadOf / updateSlug", () => {
     expect(() => threadOf("/x")).toThrow();
     expect(() => threadOf("x/")).toThrow();
   });
+  it("rejects nested ids in threadOf", () => {
+    expect(() => threadOf("epfl/typo/file")).toThrow("must look like <thread>/<file>");
+  });
+  it("rejects nested ids in updateSlug", () => {
+    expect(() => updateSlug("epfl/typo/file")).toThrow("must look like <thread>/<file>");
+  });
 });
 
 describe("sortNewest", () => {
