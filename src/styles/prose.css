@@ -12,7 +12,9 @@
 .prose :not(pre) > code { font: 0.85em var(--mono); padding: 0 0.15em; background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .prose img { display: block; height: auto; margin: 1.75rem 0; }
 .prose figure { margin: 2rem 0; }
-.prose figcaption { margin-top: 0.5rem; font-size: 0.9rem; font-style: italic; color: var(--muted); }
+.fig { margin: 2.5rem 0 0; }
+.fig svg { width: 100%; color: var(--ink); }
+.prose figcaption, .fig figcaption { margin-top: 0.5rem; font-size: 0.9rem; font-style: italic; color: var(--muted); }
 .prose table { border-collapse: collapse; font-size: 1rem; margin: 1.5rem 0; max-width: 100%; display: block; overflow-x: auto; }
 .prose th, .prose td { padding: 0.35rem 0.9rem 0.35rem 0; border-bottom: 1px solid var(--rule); text-align: left; font-variant-numeric: tabular-nums; }
 

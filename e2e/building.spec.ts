@@ -13,12 +13,14 @@ test("a project page shows title, facts, prose, figure and stack", async ({ page
   await expect(page.locator(".prose")).toContainText("pipeline parallelism");
   await expect(page.locator("figure svg")).toBeVisible();
   await expect(page.locator("figcaption")).toContainText("Figure 1.");
+  await expect(page.locator("figcaption")).toHaveCSS("font-style", "italic");
   await expect(page.locator(".built")).toContainText("C++20");
-  await expect(page.getByRole("link", { name: /Building/ }).first()).toBeVisible();
+  await expect(page.locator(".back")).toHaveAttribute("href", "/building/");
 });
 
 test("a project without a diagram has no figure", async ({ page }) => {
   await page.goto("/building/rssi-prediction/");
+  await expect(page.getByRole("heading", { level: 1, name: "RSSI Prediction" })).toBeVisible();
   await expect(page.locator("figure")).toHaveCount(0);
 });
 
