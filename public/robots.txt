@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://harikeshav.me/sitemap.xml
+Sitemap: https://harikeshav.me/sitemap-index.xml
