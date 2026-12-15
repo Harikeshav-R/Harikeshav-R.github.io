@@ -1,0 +1,24 @@
+---
+import Base from "@/layouts/Base.astro";
+import PageHead from "@/components/PageHead.astro";
+import { getResearch } from "@/lib/collections";
+import { education } from "@/data/education";
+import { formatMonthYear } from "@/lib/dates";
+
+/** Update this date whenever the text below changes. */
+const UPDATED = new Date("2026-12-14T00:00:00Z");
+const threads = await getResearch();
+---
+<Base title="Now" description="What I am working on right now.">
+  <PageHead title="Now" deck={`Updated ${formatMonthYear(UPDATED)}.`} />
+  <div class="prose rise" style="--i:3">
+    <p>I'm a computer science undergraduate at Ohio State, expected to graduate in {education.graduation}.</p>
+    <p>I'm doing research with these groups:</p>
+    <ul>
+      {threads.map((t) => (
+        <li><a href={`/research/${t.id}/`}>{t.data.title}</a> at {t.data.lab}</li>
+      ))}
+    </ul>
+    <p>I'm also working on my first posts for <a href="/writing/">Writing</a>.</p>
+  </div>
+</Base>
