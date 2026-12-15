@@ -88,8 +88,8 @@ Hackathon wins remain as plain lines in CV "Awards" (event + placement), with no
 
 ## 7. Technical design
 
-- Framework: Astro (static output), MDX, content collections (`building`, `research`, `updates`, `writing`, `notebook`), Shiki, GitHub Pages, pnpm. React island for search only. Motion library (`motion`, not `framer-motion`) only where a hover preview needs it; prefer CSS/View Transitions otherwise.
-- Replaces the custom Vite router, prerender script, and `vite/*` MDX plugins. The existing remark TOC and heading-slug logic is reused where Astro's defaults do not cover it.
+- Framework: Astro 7 (static output, `trailingSlash: "always"`), MDX, content collections (`building`, `research`, `updates`, `writing`, `notebook`), Shiki dual theme, GitHub Pages, pnpm. Plain CSS (no Tailwind) and plain TypeScript for the few browser scripts; no React and no `motion` library (the preview, cursor, rules and search are small vanilla modules; Lenis provides the scroll). Page transitions are native cross-document View Transitions (CSS only).
+- Replaces the custom Vite router, prerender script, Tailwind setup and `vite/*` MDX plugins. The table of contents uses the `headings` array that Astro's `render()` returns.
 - Build outputs: static pages, `rss.xml`, `sitemap.xml`, `robots.txt`, `CNAME`, per-page generated typographic OG images, `CV.pdf`, `Resume.pdf`.
 - Print stylesheet applies to `/cv` and to posts.
 - Search index: JSON generated at build time.
