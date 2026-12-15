@@ -23,6 +23,13 @@ describe("pagePathOf", () => {
 });
 
 describe("extractRefs", () => {
+  it("preserves commas inside srcset URLs and separates descriptorless candidates", () => {
+    expect(extractRefs('<img srcset="/img/a,b.png 1x, /img/c.png 2x"><source srcset="/a.png, /b.png">'))
+      .toEqual(["/img/a,b.png", "/img/c.png", "/a.png", "/b.png"]);
+  });
+  it("does not split descriptors at commas inside parentheses", () => {
+    expect(extractRefs('<img srcset="/a.png future(1, 2), /b.png 2x">')).toEqual(["/a.png", "/b.png"]);
+  });
   it("collects href, src and og:image", () => {
     const refs = extractRefs(
       '<a href="/a/">x</a><img src="/i.png"><meta property="og:image" content="https://harikeshav.me/og/a.png"><template><a href="/t/">t</a></template>',

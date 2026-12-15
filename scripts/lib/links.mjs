@@ -36,12 +36,18 @@ export function extractRefs(html) {
     while (pos < srcset.length) {
       while (pos < srcset.length && /[\s,]/.test(srcset[pos])) pos++;
       const start = pos;
-      const data = srcset.slice(pos, pos + 5).toLowerCase() === "data:";
-      while (pos < srcset.length && !/\s/.test(srcset[pos]) && (data || srcset[pos] !== ",")) pos++;
-      const url = srcset.slice(start, pos);
-      if (url && !data) refs.push(url);
-      if (data && url.endsWith(",")) continue;
-      while (pos < srcset.length && srcset[pos] !== ",") pos++;
+      while (pos < srcset.length && !/\s/.test(srcset[pos])) pos++;
+      const token = srcset.slice(start, pos);
+      const url = token.replace(/,+$/, "");
+      if (url && !/^data:/i.test(url)) refs.push(url);
+      if (url.length !== token.length) continue;
+      let inParens = false;
+      while (pos < srcset.length) {
+        const char = srcset[pos++];
+        if (char === "(") inParens = true;
+        else if (char === ")") inParens = false;
+        else if (char === "," && !inParens) break;
+      }
     }
   }
   for (const el of root.querySelectorAll('meta[property="og:image"]')) {
