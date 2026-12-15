@@ -1,0 +1,24 @@
+---
+import Base from "@/layouts/Base.astro";
+import PageHead from "@/components/PageHead.astro";
+import Row from "@/components/Row.astro";
+import { getBuilding } from "@/lib/collections";
+import { previewHtml } from "@/lib/diagrams";
+
+const building = await getBuilding();
+---
+<Base title="Building" section="building" description="Selected projects: encrypted machine-learning inference, distributed LLM inference, safe incident response, prompt compression and wireless signal prediction.">
+  <PageHead title="Building" deck="Selected projects." />
+  <ul class="rows rise" style="--i:3">
+    {building.map((b) => (
+      <Row
+        href={`/building/${b.id}/`}
+        title={b.data.title}
+        desc={b.data.deck}
+        margin={b.data.marginFigure}
+        vt={`t-${b.id}`}
+        preview={{ html: previewHtml({ diagram: b.data.diagram, stat: b.data.previewStat, tagline: b.data.deck }) }}
+      />
+    ))}
+  </ul>
+</Base>
