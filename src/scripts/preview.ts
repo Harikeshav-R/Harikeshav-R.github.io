@@ -1,4 +1,4 @@
-import { finePointer, reduceMotion } from "./env";
+import { finePointer, onReduceMotion, reduceMotion } from "./env";
 
 export function initPreview(): void {
   if (!finePointer() || reduceMotion()) return;
@@ -13,6 +13,13 @@ export function initPreview(): void {
   document.body.append(pv);
 
   let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+  const controller = new AbortController();
+  const signal = controller.signal;
+  onReduceMotion(() => {
+    controller.abort();
+    cancelAnimationFrame(raf);
+    pv.remove();
+  });
   const tick = () => {
     x += (tx - x) * 0.22;
     y += (ty - y) * 0.22;
@@ -36,12 +43,12 @@ export function initPreview(): void {
       x = tx; y = ty;
       pv.style.transform = `translate(${x}px, ${y}px)`;
       pv.classList.add("on");
-    });
+    }, { signal });
     row.addEventListener("pointermove", (e) => {
       if (e.pointerType !== "mouse") return;
       place(e);
       pv.classList.add("on"); // returns after inertial scrolling hid it
-    });
-    row.addEventListener("pointerleave", () => pv.classList.remove("on"));
+    }, { signal });
+    row.addEventListener("pointerleave", () => pv.classList.remove("on"), { signal });
   }
 }

@@ -1,4 +1,4 @@
-import { finePointer, reduceMotion } from "./env";
+import { finePointer, onReduceMotion, reduceMotion } from "./env";
 
 type Mode = "" | "link" | "row" | "text";
 
@@ -21,6 +21,15 @@ export function initCursor(): void {
 
   let x = 0, y = 0, cx = 0, cy = 0, raf = 0;
   let shown = false, down = false, mode: Mode = "";
+  const controller = new AbortController();
+  const signal = controller.signal;
+  onReduceMotion(() => {
+    controller.abort();
+    cancelAnimationFrame(raf);
+    root.classList.remove("has-cursor");
+    sessionStorage.removeItem("hk-cur");
+    cur.remove();
+  });
 
   const paint = () => {
     cur.className = [shown ? "on" : "", mode, down ? "down" : ""].filter(Boolean).join(" ");
@@ -58,24 +67,24 @@ export function initCursor(): void {
     mode = modeOf(e.target);
     paint();
     kick();
-  }, { passive: true });
-  addEventListener("pointerdown", () => { down = true; paint(); });
-  addEventListener("pointerup", () => { down = false; paint(); });
-  root.addEventListener("pointerleave", hide);
-  addEventListener("blur", hide);
+  }, { passive: true, signal });
+  addEventListener("pointerdown", () => { down = true; paint(); }, { signal });
+  addEventListener("pointerup", () => { down = false; paint(); }, { signal });
+  root.addEventListener("pointerleave", hide, { signal });
+  addEventListener("blur", hide, { signal });
 
   // Inertial scrolling moves content under a still pointer: re-evaluate what is there.
   document.addEventListener("hk:scroll", () => {
     if (!shown) return;
     mode = modeOf(document.elementFromPoint(x, y));
     paint();
-  });
+  }, { signal });
 
   // Keep the cursor continuous across page transitions.
   addEventListener("pagehide", () => {
     if (shown) sessionStorage.setItem("hk-cur", `${x},${y}`);
     else sessionStorage.removeItem("hk-cur");
-  });
+  }, { signal });
   const last = sessionStorage.getItem("hk-cur");
   if (last) {
     const [lx, ly] = last.split(",").map(Number);

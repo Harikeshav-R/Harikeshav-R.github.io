@@ -24,6 +24,20 @@ test.describe("home", () => {
     await expect(cur).toHaveClass(/\btext\b/);
   });
 
+  test("turning on reduced motion tears down active motion", async ({ page }) => {
+    await page.goto("/");
+    await page.mouse.move(600, 400);
+    await expect(page.locator("#cur")).toHaveClass(/\bon\b/);
+    await expect(page.locator("html")).toHaveClass(/has-cursor/);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(page.locator("#cur")).toHaveCount(0);
+    await expect(page.locator("#preview")).toHaveCount(0);
+    await expect(page.locator("html")).not.toHaveClass(/has-cursor/);
+    await expect(page.locator("html")).not.toHaveClass(/lenis/);
+    await page.mouse.move(500, 350);
+    await expect(page.locator("html")).not.toHaveClass(/has-cursor/);
+  });
+
   test("the native cursor comes back when the pointer leaves the window", async ({ page }) => {
     await page.goto("/");
     await page.mouse.move(600, 400);
