@@ -1,0 +1,8 @@
+@media print {
+  :root { --bg: #fff; --ink: #000; --muted: #444; --rule: #ccc; --accent: #7a2d16; }
+  body { font-size: 11pt; }
+  .strip nav, .skip, .back, .toc, #cur, #preview, .search-open, .foot .l { display: none !important; }
+  .page { width: 100%; padding: 0; }
+  .rise, .ln > span, .draw { animation: none !important; opacity: 1 !important; transform: none !important; }
+  .prose a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; color: var(--muted); }
+}

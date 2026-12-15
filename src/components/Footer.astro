@@ -1,0 +1,16 @@
+---
+import { SITE } from "@/lib/site";
+import { BUILD_NOW } from "@/lib/now";
+---
+<footer class="foot rise" style="--i:8">
+  <div class="foot-row">
+    <div class="l">
+      <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      <a href={SITE.github}>GitHub</a>
+      <a href={SITE.linkedin}>LinkedIn</a>
+      <a href="/rss.xml">RSS</a>
+    </div>
+    <div>© {BUILD_NOW.getUTCFullYear()} {SITE.name}</div>
+  </div>
+  <p class="colophon">Set in Newsreader and JetBrains Mono.</p>
+</footer>

@@ -1,0 +1,61 @@
+---
+import "@/styles/global.css";
+import "@/styles/print.css";
+import Strip from "@/components/Strip.astro";
+import Footer from "@/components/Footer.astro";
+import { NAV, SITE } from "@/lib/site";
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  section?: (typeof NAV)[number]["key"];
+  home?: boolean;
+  type?: "website" | "article";
+  col?: string;
+}
+const {
+  title, description = SITE.description, ogImage = "/og/index.png",
+  section, home = false, type = "website", col = "40rem",
+} = Astro.props;
+const fullTitle = title ? `${title} — ${SITE.name}` : SITE.name;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const image = new URL(ogImage, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      document.documentElement.classList.add("js");
+      try {
+        if (document.referrer && new URL(document.referrer).origin === location.origin)
+          document.documentElement.classList.add("nav");
+      } catch {
+        // Ignore malformed referrers.
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="page" style={`--col:${col}`}>
+      <Strip section={section} home={home} />
+      <main id="main"><slot /></main>
+      <Footer />
+    </div>
+  </body>
+</html>

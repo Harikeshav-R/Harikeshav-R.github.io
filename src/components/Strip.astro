@@ -1,0 +1,20 @@
+---
+import { NAV, SITE } from "@/lib/site";
+import { BUILD_NOW } from "@/lib/now";
+import { dateline } from "@/lib/dates";
+
+interface Props { section?: (typeof NAV)[number]["key"]; home?: boolean }
+const { section, home = false } = Astro.props;
+---
+<div class="strip rise" style="--i:0">
+  {home
+    ? <span class="dateline">{dateline(BUILD_NOW)}</span>
+    : <a class="wordmark" href="/">{SITE.name}</a>}
+  <nav aria-label="Primary">
+    {NAV.map((n) => (
+      <a href={n.href} aria-current={section === n.key ? "page" : undefined}>{n.label}</a>
+    ))}
+    <button type="button" class="search-open" data-search-open aria-label="Search">Search<kbd aria-hidden="true">⌘K</kbd></button>
+  </nav>
+</div>
+<hr class="rule2 draw" style="--dd:0ms" />

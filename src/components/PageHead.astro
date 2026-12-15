@@ -1,0 +1,11 @@
+---
+interface Props { title: string; deck?: string; back?: { href: string; label: string }; vt?: string; meta?: string[] }
+const { title, deck, back, vt, meta } = Astro.props;
+---
+<header class="mast">
+  {back && <a class="back" href={back.href}>← {back.label}</a>}
+  <h1 data-drift="0.14" style={vt ? `view-transition-name:${vt}` : undefined}>{title}</h1>
+  {deck && <p class="deck rise" data-drift="0.08" style="--i:2">{deck}</p>}
+  {meta && meta.length > 0 && <p class="meta-line rise" style="--i:3">{meta.join(" · ")}</p>}
+</header>
+<hr class="thin draw" style="--dd:400ms" />

@@ -1,0 +1,20 @@
+---
+interface Props {
+  href: string;
+  title: string;
+  desc?: string;
+  margin?: string;
+  vt?: string;
+  /** Pre-rendered HTML for the hover preview (SVG + stat, or tagline). */
+  preview?: { html: string };
+}
+const { href, title, desc, margin, vt, preview } = Astro.props;
+---
+<li class="row">
+  {margin && <span class="m margin">{margin}</span>}
+  <a href={href}>
+    <span class="t" style={vt ? `view-transition-name:${vt}` : undefined}>{title}</span><span class="arrow" aria-hidden="true">→</span>
+    {desc && <span class="d">{desc}</span>}
+  </a>
+  {preview && <template data-preview-tpl set:html={preview.html} />}
+</li>
