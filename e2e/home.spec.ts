@@ -16,6 +16,8 @@ test.describe("home", () => {
     await page.mouse.move(600, 400);
     await expect(cur).toHaveClass(/\bon\b/);
     await expect(page.locator("html")).toHaveClass(/has-cursor/);
+    await page.mouse.move(650, 450);
+    await expect(cur).toHaveCSS("transform", "matrix(1, 0, 0, 1, 650, 450)");
     await page.getByRole("link", { name: "GitHub" }).first().hover();
     await expect(cur).toHaveClass(/\blink\b/);
     await page.getByRole("link", { name: /^LEAP/ }).hover();

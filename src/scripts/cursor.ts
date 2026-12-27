@@ -19,13 +19,12 @@ export function initCursor(): void {
   cur.innerHTML = "<i></i>";
   document.body.append(cur);
 
-  let x = 0, y = 0, cx = 0, cy = 0, raf = 0;
+  let x = 0, y = 0;
   let shown = false, down = false, mode: Mode = "";
   const controller = new AbortController();
   const signal = controller.signal;
   onReduceMotion(() => {
     controller.abort();
-    cancelAnimationFrame(raf);
     root.classList.remove("has-cursor");
     sessionStorage.removeItem("hk-cur");
     cur.remove();
@@ -35,21 +34,11 @@ export function initCursor(): void {
     cur.className = [shown ? "on" : "", mode, down ? "down" : ""].filter(Boolean).join(" ");
   };
   const place = () => {
-    cur.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-  };
-  const frame = () => {
-    cx += (x - cx) * 0.3;
-    cy += (y - cy) * 0.3;
-    place();
-    raf = Math.abs(x - cx) + Math.abs(y - cy) > 0.3 ? requestAnimationFrame(frame) : 0;
-  };
-  const kick = () => {
-    if (!raf) raf = requestAnimationFrame(frame);
+    cur.style.transform = `translate3d(${x}px, ${y}px, 0)`;
   };
   const show = () => {
     if (shown) return;
     shown = true;
-    cx = x; cy = y;
     place();
     root.classList.add("has-cursor");
     paint();
@@ -64,9 +53,9 @@ export function initCursor(): void {
     if (e.pointerType !== "mouse") return;
     x = e.clientX; y = e.clientY;
     show();
+    place();
     mode = modeOf(e.target);
     paint();
-    kick();
   }, { passive: true, signal });
   addEventListener("pointerdown", () => { down = true; paint(); }, { signal });
   addEventListener("pointerup", () => { down = false; paint(); }, { signal });
@@ -91,7 +80,6 @@ export function initCursor(): void {
     if (Number.isFinite(lx) && Number.isFinite(ly)) {
       x = lx; y = ly;
       show();
-      kick();
     }
   }
 }
