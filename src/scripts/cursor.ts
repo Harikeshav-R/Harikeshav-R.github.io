@@ -62,7 +62,7 @@ export function initCursor(): void {
   root.addEventListener("pointerleave", hide, { signal });
   addEventListener("blur", hide, { signal });
 
-  // Inertial scrolling moves content under a still pointer: re-evaluate what is there.
+  // Scrolling moves content under a still pointer: re-evaluate what is there.
   document.addEventListener("hk:scroll", () => {
     if (!shown) return;
     mode = modeOf(document.elementFromPoint(x, y));

@@ -35,7 +35,6 @@ test.describe("home", () => {
     await expect(page.locator("#cur")).toHaveCount(0);
     await expect(page.locator("#preview")).toHaveCount(0);
     await expect(page.locator("html")).not.toHaveClass(/has-cursor/);
-    await expect(page.locator("html")).not.toHaveClass(/lenis/);
     await page.mouse.move(500, 350);
     await expect(page.locator("html")).not.toHaveClass(/has-cursor/);
   });
@@ -57,17 +56,18 @@ test.describe("home", () => {
     await expect(pv.locator(".stat")).toContainText("4×");
   });
 
-  test("scrolling is inertial, not instant", async ({ page }) => {
+  test("wheel scrolling remains native and keeps scroll-linked drift", async ({ page }) => {
     await page.goto("/");
     await page.mouse.move(300, 300);
+    const wheelEvent = page.evaluate(() => {
+      const { promise, resolve } = Promise.withResolvers<boolean>();
+      addEventListener("wheel", (event) => resolve(event.defaultPrevented), { once: true });
+      return promise;
+    });
     await page.mouse.wheel(0, 300);
-    await page.waitForTimeout(80);
-    const early = await page.evaluate(() => window.scrollY);
-    await page.waitForTimeout(2200);
-    const final = await page.evaluate(() => window.scrollY);
-    expect(final).toBeGreaterThan(200);
-    expect(final).toBeLessThan(300);
-    expect(early).toBeLessThan(final * 0.75);
+    expect(await wheelEvent).toBe(false);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(300);
+    await expect(page.locator("h1[data-drift]")).toHaveCSS("translate", "0px 42px");
   });
 
   test("section rules draw in when their heading is on screen", async ({ page }) => {
@@ -84,12 +84,11 @@ test.describe("home", () => {
 
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
-  test("turns off the cursor, preview, smooth scroll and animations", async ({ page }) => {
+  test("turns off the cursor, preview, scroll effects and animations", async ({ page }) => {
     await page.goto("/");
     await page.mouse.move(600, 400);
     await expect(page.locator("#cur")).toHaveCount(0);
     await expect(page.locator("#preview")).toHaveCount(0);
-    await expect(page.locator("html")).not.toHaveClass(/lenis/);
     await expect(page.locator("html")).not.toHaveClass(/has-cursor/);
     const fill = await page.locator('section[aria-labelledby="h-building"] .fill').evaluate((el) => getComputedStyle(el).transform);
     expect(fill).toBe("none");

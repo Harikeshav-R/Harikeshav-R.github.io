@@ -1,3 +1,4 @@
+html.modal-open { overflow: hidden; }
 .search {
   width: min(36rem, calc(100% - 2rem)); margin: 12vh auto auto; padding: 0;
   background: var(--bg); color: var(--ink); border: 1px solid var(--ink);

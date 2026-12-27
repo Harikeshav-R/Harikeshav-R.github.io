@@ -26,6 +26,19 @@ test("slash opens search and Escape closes it, restoring the native cursor", asy
   await expect(page.locator("#cur i")).toBeVisible();
 });
 
+test("search prevents background scrolling until it closes", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Control+k");
+  await expect(page.getByRole("dialog", { name: "Search" })).toBeVisible();
+  await page.mouse.move(10, 10);
+  await page.mouse.wheel(0, 300);
+  await expect(page.locator("html")).toHaveCSS("overflow", "hidden");
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await page.keyboard.press("Escape");
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(300);
+});
+
 test("the header Search button opens it and focus returns to the button on close", async ({ page }) => {
   await page.goto("/cv/");
   const button = page.getByRole("button", { name: "Search" });

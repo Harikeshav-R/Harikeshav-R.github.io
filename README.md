@@ -27,5 +27,5 @@ Personal site: projects, research notes, writing, a notebook and a CV. Built wit
 ## Notes
 
 - `/Resume.pdf` is the same file as `/CV.pdf` (older emailed links keep working).
-- Motion (smooth scroll, custom cursor, page transitions, row preview) switches off under `prefers-reduced-motion`; the cursor and preview are fine-pointer only.
+- Motion (scroll-linked effects, custom cursor, page transitions, row preview) switches off under `prefers-reduced-motion`; the cursor and preview are fine-pointer only.
 - Deploys: every push to `main` builds, runs all checks and publishes to GitHub Pages (`public/CNAME`).

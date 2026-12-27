@@ -84,7 +84,6 @@ export function initSearch(): void {
     if (dlg.open) return;
     dlg.showModal();
     root.classList.add("modal-open");
-    document.dispatchEvent(new CustomEvent("hk:modal", { detail: true }));
     input.value = "";
     results = [];
     failed = false;
@@ -100,7 +99,6 @@ export function initSearch(): void {
 
   dlg.addEventListener("close", () => {
     root.classList.remove("modal-open");
-    document.dispatchEvent(new CustomEvent("hk:modal", { detail: false }));
   });
   dlg.addEventListener("click", (e) => {
     if (e.target === dlg) dlg.close(); // click on the backdrop
