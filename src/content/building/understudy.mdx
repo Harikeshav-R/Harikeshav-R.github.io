@@ -1,25 +1,53 @@
 ---
 title: Understudy
 repo: Understudy
-deck: An incident-response agent whose actions are vetoed by a formal safety check
+deck: An incident-response agent that rehearses fixes on Kubernetes replicas before it acts
 order: 3
 marginFigure: Z3 veto
 facts:
-  - Z3 SMT formal safety veto
-  - rehearsal across a fleet of twins
+  - Three isolated twins on one host
+  - Eight rules checked by Z3, two at runtime
 stack: [Python 3.12, Kubernetes, Z3 SMT, LangGraph, FastAPI, Prometheus, PostgreSQL, Docker and k3d]
 diagram: understudy
 previewStat:
   value: Z3 SMT
   label: formal safety veto
 ---
-import Understudy from "@/components/experiments/Understudy.astro";
-import Rehearsal from "@/components/experiments/Rehearsal.astro";
+import Rehearsal from '@/components/experiments/Rehearsal.astro';
+import Understudy from '@/components/experiments/Understudy.astro';
 
-Understudy is an incident-response agent. Before it touches production, it rehearses candidate fixes in isolated Kubernetes twin environments that receive live-mirrored traffic.
+The rollback fixed the latency spike. Why wouldn’t I let the agent ship it?
+
+Here’s the incident we built into Understudy. A new version of the data service goes out. At the edge of the system, the slowest requests start taking long enough to trip an alert. The obvious move is to go back one release. But what else changed since that release?
+
+I wanted the agent to be able to try a fix without making the people already waiting for a response part of the experiment.
+
+## One request, three rehearsals
+
+We built Understudy for the Multi-App AI Agent Hackathon. The entire setup runs on a single host. Here, “production” is a four-service application in a local Kubernetes cluster. When the alert fires, a language model proposes changes from a short list of operations the agent knows how to undo. Doing nothing is always an option, too: the service might recover on its own.
+
+Each proposed fix gets a twin, an isolated copy of the application with its own database. The gateway sends the original request to production and puts copies on a separate queue for each twin. Only production answers the caller. A slow twin can drop copies, but the caller never waits for it to catch up.
+
+That lets us try a rollback, a restart and more replicas **at the same time**. If we tried them in sequence, the last fix might get credit for the morning rush ending.
 
 <Rehearsal />
 
-A deterministic rubric scores the candidates in parallel. A Z3-backed SMT safety kernel then checks system invariants and vetoes unsafe actions.
+The model doesn’t pick the winner. A [fixed scoring rule](https://github.com/Harikeshav-R/Understudy/blob/main/config/scoring.yaml) penalizes slow recovery, the share of traffic affected, extra errors downstream and runtime violations. A lower score is better. If the two best eligible plans are less than 0.15 apart, Understudy hands the decision to the on-call engineer.
+
+## The column nobody read
+
+Take the run where rollback wins by a wide margin. Suppose a database migration renamed a column from `name` to `full_name`. During the rehearsal, every request happened to look up a user by ID and read only their email. The old code handled those requests beautifully. The first request for a display name would fail.
+
+Rolling back the application doesn’t roll back the database. So before the agent acts, a separate safety check asks whether the target release predates the latest migration or contains a migration itself. Either is enough to stop it.
 
 <Understudy />
+
+## What a pass means
+
+For each of [eight rules](https://github.com/Harikeshav-R/Understudy/blob/main/docs/03-invariants.md), Understudy asks Z3 to find a way the proposed change could break the rule given the facts it collected. If Z3 finds a counterexample, Understudy vetoes the plan and sends the on-call engineer that counterexample alongside the rehearsal results.
+
+Missing facts and solver timeouts also stop the rollout, but the message to the engineer is different. “This release predates the migration” tells you why the rollback is forbidden. “I couldn’t find the migration date” tells you what to look up next.
+
+Two checks belong in the running system. Kubernetes network policies isolate the twins, and the component that writes to production checks that the permission is fresh and belongs to this exact plan.
+
+The part I’d be most careful about is what all three twins have in common. They start from the same snapshot and see copies of the same requests. If nobody asks for a display name, **all three can miss the same bug**. That’s why the migration rule reads the deploy history instead of asking for a fourth rehearsal.

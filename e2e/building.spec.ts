@@ -67,20 +67,34 @@ test("moving a layer boundary keeps all three devices populated and clears the c
   await expect(status).toContainText("1 / 1 / 30");
 });
 
-test("Understudy vetoes a high score if the twin loses too many pods", async ({ page }) => {
+test("Understudy sends a close race to a human instead of clearing the fastest fix", async ({ page }) => {
   await page.goto("/building/understudy/");
-  await expect(page.getByText("High score, still rejected.")).toBeVisible();
-  await page.getByRole("radio", { name: "All three pods" }).check();
-  await expect(page.getByText("High score, still rejected.")).toBeHidden();
-  await expect(page.getByText(/two-pod rule holds/)).toBeVisible();
+  const race = page.getByRole("figure").filter({ has: page.getByRole("radio", { name: "108 seconds" }) });
+  const result = race.getByRole("status");
+  const restartScore = race.getByText(/^0\.(15|29)$/).filter({ visible: true });
+  await expect(result).toHaveText(/Rollback wins.*0\.20/, { useInnerText: true });
+  await race.getByRole("radio", { name: "45 seconds" }).check();
+  await expect(result.locator("strong:visible")).toHaveText([/Too close/]);
+  await expect(result).toHaveText(/0\.06.*on-call/, { useInnerText: true });
+  await expect(restartScore).toHaveText(["0.15"]);
+  await race.getByRole("radio", { name: "108 seconds" }).check();
+  await expect(restartScore).toHaveText(["0.29"]);
+  await expect(result.locator("strong:visible")).toHaveText([/Rollback wins/]);
 });
 
-test("Understudy distinguishes rehearsed actions from approved ones", async ({ page }) => {
+test("Understudy distinguishes a forbidden rollback from missing history", async ({ page }) => {
   await page.goto("/building/understudy/");
-  await page.getByRole("button", { name: "Delete a volume" }).click();
-  await expect(page.locator("understudy-experiment [role=status]")).toContainText("Z3 vetoes it");
-  await page.getByRole("button", { name: "Restart a pod" }).click();
-  await expect(page.locator("understudy-experiment [role=status]")).toContainText("may proceed to production");
+  const timeline = page.getByRole("figure").filter({ has: page.getByRole("radio", { name: "History missing" }) });
+  for (const [choice, verdict] of [
+    ["09:00", /VETO.*before/],
+    ["10:00", /VETO.*itself/],
+    ["11:00", /PASS.*after/],
+    ["History missing", /UNCERTAIN.*on-call/],
+    ["11:00", /PASS.*after/],
+  ] as const) {
+    await timeline.getByRole("radio", { name: choice }).check();
+    await expect(timeline.getByRole("status").locator("span:visible")).toHaveText([verdict]);
+  }
 });
 
 test("Distill pins protect words but cannot rescue a dropped chunk", async ({ page }) => {

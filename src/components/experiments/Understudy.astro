@@ -1,81 +1,80 @@
 ---
 import Experiment from '../Experiment.astro';
+
+const targets = [
+  { time: '09:00', state: 'before', verdict: 'VETO', reason: 'This code came before the migration. It still asks for name, a column the database no longer has.' },
+  { time: '10:00', state: 'migration', verdict: 'VETO', reason: 'The target commit contains the migration itself. The rule excludes that commit even if the code reads the new column.' },
+  { time: '11:00', state: 'after', verdict: 'PASS', reason: 'This release came after the migration and contains no migration of its own. The rollback clears this rule.' },
+  { time: 'History missing', state: 'unknown', verdict: 'UNCERTAIN', reason: 'Without a migration timestamp, the agent can’t clear the 11:00 release. It calls the on-call engineer.' },
+];
 ---
 
-<Experiment title="Rehearse, then ask permission" caption="Illustrative example: the two candidate fixes and their verdicts are made up to show the flow. Nothing here touches a cluster.">
-  <understudy-experiment data-candidate="a">
-    <svg viewBox="0 0 320 306" role="img" aria-label="Live traffic is mirrored to two twin environments, each rehearsing a fix. A rubric scores both, then a Z3 safety kernel checks invariants. Restarting a pod may proceed to production; deleting a volume is vetoed.">
-      <rect class="box" x="85" y="4" width="150" height="26" rx="13" />
-      <text x="160" y="21">live traffic</text>
-      <path class="mirror" d="M120 30L80 54M200 30L240 54" />
-      <text class="note" x="160" y="47">mirrored</text>
-      <g class="a">
-        <rect class="box twin" x="10" y="56" width="140" height="58" rx="8" />
-        <text x="80" y="79">Twin A</text>
-        <text class="mono" x="80" y="100">restart a pod</text>
-        <path class="path" d="M80 114V132M80 160V178M80 210V262" />
-        <path class="path" d="M74 254L80 262L86 254" />
-        <text class="note" x="119" y="240">✓ passes</text>
+<Experiment title="How far back can you go?" caption="This simulation uses times from Understudy’s test fixtures and an invented column rename. It shows only the migration rule (K3). Assume rollback won the rehearsal and all other checks pass.">
+  <div class="timeline">
+    <svg viewBox="0 0 340 213" role="img" aria-label="The release history runs from 09:00 to noon. Moving the application back does not move the database back. The selected code needs a column that the live database calls full_name.">
+      <text x="301" y="15" text-anchor="middle">Live code</text>
+      <path d="M14 67H326" />
+      <g class="known">
+        <path d="M127 24V60M127 94v8" stroke="var(--accent)" stroke-dasharray="4 4" />
+        <text class="note" x="127" y="115">Schema change</text>
       </g>
-      <g class="b">
-        <rect class="box twin" x="170" y="56" width="140" height="58" rx="8" />
-        <text x="240" y="79">Twin B</text>
-        <text class="mono" x="240" y="100">delete a volume</text>
-        <path class="path" d="M240 114V132M240 160V178M240 210V229" />
-        <path class="path" d="M231 231L249 249M249 231L231 249" />
-        <text class="note" x="283" y="244">veto</text>
+      <text class="note unknown" x="127" y="115">Migration date unknown</text>
+      {['09:00', '10:00', '11:00', '12:00'].map((time, i) => (
+        <g transform={`translate(${40 + i * 87} 67)`}>
+          <circle r="5" fill={i === 3 ? 'var(--blue)' : 'var(--paper)'} />
+          <text class="mono" y="24">{time}</text>
+        </g>
+      ))}
+      {targets.slice(0, 3).map(({ state }, i) => (
+        <g class={i === 2 ? 'after unknown' : state}>
+          <path class="arrow" d={`M301 60Q301 34 275 34H${66 + i * 87}q-26 0-26 21m-5-6 5 6 5-6`} />
+          <circle cx={40 + i * 87} cy="67" r="8" fill="var(--gold)" />
+        </g>
+      ))}
+      <g transform="translate(9 135)">
+        <text x="64" y="11">Code asks for</text>
+        <rect y="22" width="128" height="40" rx="5" fill="var(--gold)" />
+        <text class="mono before" x="64" y="47">name</text>
+        <text class="mono migration after unknown" x="64" y="47">full_name</text>
+        <path d="M128 42H193m-6-5 6 5-6 5" />
+        <g class="before">
+          <circle cx="161" cy="42" r="12" fill="var(--paper)" />
+          <path class="arrow" d="M156 37l10 10m0-10-10 10" />
+        </g>
+        <text x="258" y="11">Database has</text>
+        <path fill="var(--blue)" d="M194 26a64 6 0 0 1 128 0v32a64 6 0 0 1-128 0Z" />
+        <path d="M194 26a64 6 0 0 0 128 0" />
+        <text class="mono" x="258" y="49">full_name</text>
       </g>
-      <rect class="box" x="10" y="132" width="300" height="28" rx="5" />
-      <text x="160" y="150">rubric scores both in parallel</text>
-      <rect class="box kernel" x="10" y="178" width="300" height="32" rx="5" />
-      <text x="160" y="198">Z3 safety kernel checks invariants</text>
-      <rect class="box" x="10" y="266" width="140" height="34" rx="5" />
-      <text x="80" y="288">Production</text>
     </svg>
-    <div class="controls" role="group" aria-label="Candidate fix" hidden>
-      <button type="button" data-value="a" aria-pressed="true">Restart a pod</button>
-      <button type="button" data-value="b" aria-pressed="false">Delete a volume</button>
+    <fieldset>
+      <legend>Choose a rollback target or remove the migration history</legend>
+      {targets.map(({ time, state }) => (
+        <label><input type="radio" name="rollback" value={state} checked={state === 'before'} /> {time}</label>
+      ))}
+    </fieldset>
+    <div role="status" aria-atomic="true">
+      {targets.map(({ state, verdict, reason }) => (
+        <span class={state}><strong>{verdict}</strong> · {reason}</span>
+      ))}
     </div>
-    <p role="status">Restarting a pod is rehearsed in a twin, scored, and passes the safety check. It may proceed to production.</p>
-  </understudy-experiment>
+  </div>
 </Experiment>
 
-<script>
-  const verdicts: Record<string, string> = {
-    a: "Restarting a pod is rehearsed in a twin, scored, and passes the safety check. It may proceed to production.",
-    b: "Deleting a volume is rehearsed and scored too, but it breaks an invariant. Z3 vetoes it before it reaches production.",
-  };
-  customElements.define("understudy-experiment", class extends HTMLElement {
-    connectedCallback() {
-      const controls = this.querySelector<HTMLElement>(".controls")!;
-      if (!controls.hidden) return;
-      const buttons = controls.querySelectorAll("button");
-      const status = this.querySelector('[role="status"]')!;
-      controls.hidden = false;
-      for (const button of buttons) button.addEventListener("click", () => {
-        const value = button.dataset.value!;
-        this.dataset.candidate = value;
-        for (const b of buttons) b.setAttribute("aria-pressed", String(b === button));
-        status.textContent = verdicts[value];
-      });
-    }
-  });
-</script>
-
 <style>
-  understudy-experiment { display: block; }
-  svg { display: block; max-width: 30rem; margin-inline: auto; }
-  text { font: 12px var(--sans); fill: var(--ink); text-anchor: middle; }
-  .mono { font: 11px var(--mono); }
-  .note { font: 12px var(--serif); }
-  .box { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; }
-  .kernel { fill: var(--lavender); }
-  .mirror, .path { fill: none; stroke: var(--muted); stroke-width: 1.5; }
-  .mirror { stroke-dasharray: 4 4; }
-  .twin, .path { transition: fill .2s, stroke .2s; }
-  [data-candidate="a"] .a .twin, [data-candidate="b"] .b .twin { fill: var(--gold); }
-  [data-candidate="a"] .a :is(.twin, .path), [data-candidate="b"] .b :is(.twin, .path) { stroke: var(--accent); stroke-width: 3; }
-  .controls:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-top: 1rem; }
-  p { margin-top: .8rem; min-height: 4.7em; font: .95rem/1.55 var(--sans); text-align: center; }
-  @media (prefers-reduced-motion: reduce) { .twin, .path { transition: none; } }
+  .timeline { text-align: center; font: .95rem/1.5 var(--sans); }
+  svg { display: block; max-width: 32rem; margin: auto; fill: none; stroke: currentColor; stroke-linejoin: round; }
+  text { font: 13px var(--sans); text-anchor: middle; fill: currentColor; stroke: none; }
+  .mono { font: 13px var(--mono); }
+  .note { fill: var(--accent); font: 550 14px var(--serif); }
+  .arrow { stroke: var(--accent); stroke-width: 2; }
+  fieldset { justify-content: center; }
+  legend { margin-inline: auto; }
+  [role="status"] { max-width: 31rem; margin: auto; }
+  strong { font: 600 .95rem var(--mono); color: var(--accent); }
+  :is(.before, .migration, .after, .unknown), .timeline:has([value="unknown"]:checked) .known { display: none; }
+  .timeline:has([value="before"]:checked) .before,
+  .timeline:has([value="migration"]:checked) .migration,
+  .timeline:has([value="after"]:checked) .after,
+  .timeline:has([value="unknown"]:checked) .unknown { display: revert; }
 </style>

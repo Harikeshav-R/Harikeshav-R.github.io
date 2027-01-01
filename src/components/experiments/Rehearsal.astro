@@ -1,109 +1,74 @@
 ---
 import Experiment from '../Experiment.astro';
 
-const pod = 'M0-16L14-8V8L0 16L-14 8V-8Z';
+const twins = [
+  { name: 'Roll back', color: 'var(--sage)', times: [18] },
+  { name: 'Restart', color: 'var(--gold)', times: [108, 45] },
+  { name: 'Scale up', color: 'var(--lavender)', times: [135] },
+];
 ---
 
-<Experiment title="Copy the traffic, not the risk" caption="Illustrative scenario, not a measured run: the checkout service, pod counts, safety rule and score are made up to show the idea. Nothing here touches a cluster.">
-  <div class="rehearsal">
-    <svg viewBox="0 0 320 330" role="img" aria-label="Two miniature Kubernetes clusters. Live requests reach production, and a mirrored copy reaches an isolated twin where a candidate fix is tried. The twin's result is scored, then checked against a safety rule before anything may change production.">
-      <text x="80" y="14">live requests</text>
-      <path class="live" d="M80 22V62M74 55L80 63L86 55" />
-      <circle class="dot" cx="80" cy="34" r="3" />
-      <path class="copy" d="M80 34C80 50 240 24 240 62" />
-      <path class="tip" d="M234 55L240 63L246 55" />
-      <text class="note" x="172" y="28">mirrored copy</text>
-
-      <rect class="cluster" x="6" y="64" width="148" height="112" rx="14" />
-      <rect class="thin" x="10" y="68" width="140" height="104" rx="11" />
-      <text class="name" x="80" y="88">Production</text>
-      <g class="pods">
-        {[38, 80, 122].map((x) => <path d={pod} transform={`translate(${x} 120)`} />)}
-      </g>
-      <text class="note" x="80" y="160">3 pods, unchanged</text>
-
-      <rect class="cluster isolated" x="166" y="64" width="148" height="112" rx="14" />
-      <text class="name" x="240" y="88">Isolated twin</text>
-      <g class="pods tried">
-        <path d={pod} transform="translate(198 120)" />
-        {[240, 282].map((x) => (
-          <g transform={`translate(${x} 120)`}>
-            <path class="spare" d={pod} />
-            <path class="gone short" d="M-5-5L5 5M5-5L-5 5" />
+<Experiment title="How close is too close?" caption="Illustrative rehearsal, not a benchmark. Only the three active fixes are shown. Each score starts with the same 0.05 penalty for affected traffic. Recovery adds 0.40 × seconds / 180. Lower is better.">
+  <div class="race">
+    <svg viewBox="0 0 340 274" role="img" aria-label="The gateway sends each request to production and copies it to three isolated twins. Rollback recovers in 18 seconds, scaling up in 135. Change the restart time to compare the two fastest fixes.">
+      <path d="M9 22H103m-6-5 6 5-6 5M183 22H238m-6-5 6 5-6 5" />
+      <text x="10" y="13">Request</text>
+      <rect x="104" y="6" width="79" height="32" rx="16" fill="var(--paper)" />
+      <text x="143" y="26" text-anchor="middle">Gateway</text>
+      <rect x="239" y="6" width="97" height="32" rx="4" fill="var(--blue)" />
+      <text x="287" y="26" text-anchor="middle">Production</text>
+      <path class="copies" d="M143 38V52H11V232" />
+      <text x="19" y="70">Mirrored copies</text>
+      <text x="335" y="70" text-anchor="end">Score</text>
+      {twins.map(({ name, color, times }, i) => (
+        <g transform={`translate(0 ${100 + i * 66})`}>
+          <path class="copies" d="M11 0H31" />
+          <circle cx="11" r="2.5" fill="currentColor" />
+          <ellipse cx="55" cy="1" rx="25" ry="20" stroke-dasharray="3 3" />
+          <g transform="translate(55 2)">
+            <path d="M-17 3 0-6 17 3V7L0 16-17 7Z" fill="var(--paper)" />
+            <path d="M-17 3 0 12 17 3M0 12V16" />
+            {[[0,-10],[-8,-6],[8,-6],[0,-2]].map(([x,y]) => (
+              <g transform={`translate(${x} ${y})`}>
+                <path d="M-6 0 0-3 6 0V7L0 10-6 7Z" fill={color} />
+                <path d="M-6 0 0 3 6 0M0 3V10" />
+              </g>
+            ))}
           </g>
-        ))}
-      </g>
-      <text class="note short" x="240" y="160">fix leaves 1 pod</text>
-      <text class="note kept" x="240" y="160">fix keeps 3 pods</text>
-
-      <path class="live" d="M240 176V196M235 190L240 196L245 190" />
-      <rect class="card" x="166" y="198" width="148" height="38" rx="5" />
-      <text x="184" y="222" class="start">score</text>
-      <path class="meter" d="M230 217H300" />
-      <path class="meter full" d="M230 217H292" />
-      <text class="note" x="240" y="250">errors clear: scores high</text>
-
-      <path class="live" d="M240 256V268" />
-      <rect class="card gate" x="166" y="268" width="148" height="56" rx="5" />
-      <text x="240" y="287">Z3 safety rule</text>
-      <text class="mono" x="240" y="302">ready pods ≥ 2</text>
-      <text class="result short" x="240" y="318">✕ broken: 1</text>
-      <text class="result kept" x="240" y="318">✓ holds: 3</text>
-
-      <g class="short">
-        <path class="blocked" d="M166 296H118" />
-        <path class="stop" d="M118 278V314" />
-        <text class="result" x="66" y="300">vetoed</text>
-      </g>
-      <g class="kept">
-        <path class="allowed" d="M166 296H80V180M73 189L80 179L87 189" />
-        <text class="note" x="104" y="316">may proceed</text>
-      </g>
+          <text class="action" x="91" y="-5">{name}</text>
+          {times.map((seconds, index) => (
+            <g class={times.length === 1 ? '' : index === 0 ? 'slow' : 'fast'}>
+              <rect x="91" y="5" width={seconds} height="10" fill={color} />
+              <path d={`M${91 + seconds} 2v16`} />
+              <text class="number" x={98 + seconds} y="14">{seconds} s</text>
+              <text class="number" text-anchor="end" x="335" y="12">{(0.05 + 0.40 * seconds / 180).toFixed(2)}</text>
+            </g>
+          ))}
+        </g>
+      ))}
     </svg>
-
     <fieldset>
-      <legend>In the twin, the errors clear. What is left running?</legend>
-      <label><input type="radio" name="rehearsal-outcome" value="short" checked /> One checkout pod</label>
-      <label><input type="radio" name="rehearsal-outcome" value="kept" /> All three pods</label>
+      <legend>How fast does the restart restore service?</legend>
+      <label><input type="radio" name="restart-time" value="108" checked /> 108 seconds</label>
+      <label><input type="radio" name="restart-time" value="45" /> 45 seconds</label>
     </fieldset>
-    <div role="status">
-      <p class="short" data-verdict="short"><strong>High score, still rejected.</strong> The errors stopped, but the fix breaks the two-pod rule. A score ranks fixes; it cannot waive a safety invariant.</p>
-      <p class="kept" data-verdict="kept"><strong>High score and safe.</strong> The errors stopped and the two-pod rule holds, so this fix may proceed to production.</p>
+    <div role="status" aria-atomic="true">
+      <span class="slow"><strong>Rollback wins.</strong> Its score of 0.09 beats the restart’s 0.29 by 0.20. The rollback goes to the safety check.</span>
+      <span class="fast"><strong>Too close to call.</strong> The restart now scores 0.15, just 0.06 behind rollback. The on-call engineer decides what to do.</span>
     </div>
   </div>
 </Experiment>
 
 <style>
-  svg { display: block; max-width: 30rem; margin-inline: auto; }
-  text { font: 12px var(--sans); fill: var(--ink); text-anchor: middle; }
-  .start { text-anchor: start; }
-  .name { font: 600 14px var(--serif); }
-  .note { font: 12px var(--serif); }
-  .mono { font: 11px var(--mono); }
-  .result { font-weight: 700; fill: var(--accent); }
-  path, rect { fill: none; stroke: var(--ink); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
-  .dot { fill: var(--ink); }
-  .cluster { fill: var(--blue); }
-  .isolated { fill: var(--paper); stroke-dasharray: 7 4; }
-  .thin { stroke-width: .6; }
-  .pods path { fill: var(--sage); }
-  .tried path { fill: var(--gold); }
-  .card { fill: var(--paper); }
-  .gate { fill: var(--lavender); }
-  .copy { stroke: var(--muted); stroke-dasharray: 4 4; }
-  .tip { stroke: var(--muted); }
-  .meter { stroke: var(--rule); stroke-width: 7; }
-  .full { stroke: var(--accent); }
-  .blocked { stroke: var(--muted); stroke-dasharray: 3 4; }
-  .stop { stroke: var(--accent); stroke-width: 5; }
-  .allowed { stroke: var(--accent); stroke-width: 2.5; }
-  .spare { transition: fill .2s; }
-  .rehearsal:not(:has([value="kept"]:checked)) .spare { fill: var(--paper); stroke-dasharray: 3 3; }
-  .gone { stroke: var(--accent); stroke-width: 2; }
-  fieldset { justify-content: center; text-align: center; }
+  .race { text-align: center; font: .95rem/1.5 var(--sans); }
+  svg { display: block; max-width: 32rem; margin: auto; fill: none; stroke: currentColor; stroke-linejoin: round; }
+  text { fill: currentColor; stroke: none; font: 12px var(--sans); }
+  .action { font: 550 15px var(--serif); }
+  .number { font: 12px var(--mono); }
+  .copies { stroke-dasharray: 4 3; }
+  fieldset { justify-content: center; }
   legend { margin-inline: auto; }
-  [role="status"] { font: .95rem/1.55 var(--sans); text-align: center; min-height: 4.7em; }
-  .kept, .rehearsal:has([value="kept"]:checked) .short { display: none; }
-  .rehearsal:has([value="kept"]:checked) .kept { display: revert; }
-  @media (prefers-reduced-motion: reduce) { .spare { transition: none; } }
+  [role="status"] { max-width: 31rem; margin: auto; }
+  .fast, .race:has([value="45"]:checked) .slow { display: none; }
+  .race:has([value="45"]:checked) .fast { display: revert; }
 </style>
