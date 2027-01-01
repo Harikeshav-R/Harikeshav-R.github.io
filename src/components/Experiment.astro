@@ -1,0 +1,21 @@
+---
+interface Props { title: string; caption: string }
+const { title, caption } = Astro.props;
+---
+<figure class="fig experiment">
+  <h2>{title}</h2>
+  <slot />
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .experiment h2 { margin: 0 0 1.5rem; font: 440 clamp(1.6rem, 3vw, 2.15rem)/1.1 var(--serif); letter-spacing: -.035em; }
+  .experiment :global(fieldset) { display: flex; flex-wrap: wrap; gap: 0 1.25rem; min-width: 0; margin: 1rem 0 .5rem; padding: 0; border: 0; font: .95rem/1.45 var(--sans); }
+  .experiment :global(legend) { padding: 0; color: var(--muted); }
+  .experiment :global(label) { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; cursor: pointer; }
+  .experiment :global(input) { margin: 0; accent-color: var(--accent); }
+  .experiment :global(button) { min-height: 44px; padding: .55rem 1rem; border: 1px solid var(--rule); border-radius: 2rem; font: .95rem var(--sans); background: var(--paper); color: var(--ink); cursor: pointer; }
+  .experiment :global(button[aria-pressed=true]), .experiment :global(button:only-child) { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  @media (hover: hover) { .experiment :global(button:hover) { border-color: var(--accent); color: var(--accent); background: var(--paper); } }
+  .experiment figcaption { margin-top: 1.25rem; }
+</style>

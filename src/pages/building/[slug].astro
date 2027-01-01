@@ -2,8 +2,9 @@
 import { render } from "astro:content";
 import Base from "@/layouts/Base.astro";
 import PageHead from "@/components/PageHead.astro";
-import Figure from "@/components/Figure.astro";
+import Toc from "@/components/Toc.astro";
 import { getBuilding } from "@/lib/collections";
+import { SITE } from "@/lib/site";
 
 export async function getStaticPaths() {
   const building = await getBuilding();
@@ -11,19 +12,35 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
 const d = entry.data;
 const facts = [...d.facts, ...(d.award ? [d.award] : [])];
 ---
 <Base title={d.title} description={d.deck} section="building" type="article" ogImage={`/og/building/${entry.id}.png`}>
   <PageHead title={d.title} deck={d.deck} back={{ href: "/building/", label: "Projects" }} vt={`t-${entry.id}`} plate={entry.id} />
   <div class="body">
-    <ul class="facts rise" style="--i:3">{facts.map((f) => <li class="m">{f}</li>)}</ul>
+    <div class="aside">
+      <a class="source u" href={`${SITE.github}/${d.repo}`}>View {d.title} on GitHub <span aria-hidden="true">↗</span></a>
+      <ul class="facts rise" style="--i:3">{facts.map((f) => <li class="m">{f}</li>)}</ul>
+      <Toc headings={headings} />
+    </div>
     <div class="prose rise" style="--i:3"><Content /></div>
-    {d.diagram && <Figure name={d.diagram} />}
     <section class="built rise" style="--i:6">
       <h2>Built with</h2>
       <p>{d.stack.join(", ")}.</p>
     </section>
   </div>
 </Base>
+
+<style>
+  .source { display: inline-block; margin-bottom: 1.25rem; font: 500 1rem/1.6 var(--sans); }
+  .prose > :global(h2) {
+    font: 450 clamp(1.65rem, 3vw, 2.15rem)/1.12 var(--serif);
+    letter-spacing: -.035em;
+    text-wrap: balance;
+    scroll-margin-top: 2rem;
+  }
+  @media screen and (min-width: 60rem) {
+    .body > .aside { position: sticky; top: 2rem; }
+  }
+</style>

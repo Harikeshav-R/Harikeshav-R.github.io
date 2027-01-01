@@ -1,0 +1,106 @@
+---
+import Experiment from '../Experiment.astro';
+
+// Clockwise from the top of the ring; `held` is the node's first layer and layer count out of 32.
+const devices = [
+  { x: 104, y: 30, name: 'MacBook', layers: 'layers 0–19', held: [0, 20] },
+  { x: 186, y: 172, name: 'Linux VM', layers: 'layers 20–28', held: [20, 9] },
+  { x: 22, y: 172, name: 'Pi 3B+', layers: 'layers 29–31', held: [29, 3] },
+];
+---
+
+<Experiment title="Pass it around the ring" caption="Schematic of the three-machine split of 32 layers. No model is running.">
+  <leap-experiment data-active="0" data-phase="decode">
+    <svg viewBox="0 0 320 260" role="img" aria-label="A one-way ring: a MacBook with layers 0 to 19 sends to a Linux VM with layers 20 to 28, which sends to a Raspberry Pi with layers 29 to 31. While generating, the Pi returns its output to the MacBook; while reading the prompt, that output is dropped.">
+      <path class="ring" d="M160 55A95 95 0 1 1 77.7 197.5" />
+      <path class="ring return" d="M77.7 197.5A95 95 0 0 1 160 55" />
+      <path class="arrow" d="M-5,-6L3,0L-5,6" transform="translate(242.3 102.5) rotate(60)" />
+      <path class="arrow" d="M-5,-6L3,0L-5,6" transform="translate(160 245) rotate(180)" />
+      <path class="arrow return" d="M-5,-6L3,0L-5,6" transform="translate(77.7 102.5) rotate(300)" />
+      <text class="reply" x="46" y="92">returns</text>
+      <text class="dropped" x="42" y="92">dropped</text>
+      <g class="token">
+        <circle cx="160" cy="118" r="8" />
+      </g>
+      {devices.map(({ x, y, name, layers, held: [start, count] }, i) => (
+        <g class={`device d${i}`} transform={`translate(${x} ${y})`}>
+          <rect class="box" width="112" height="54" rx="7" />
+          <text x="56" y="18">{name}</text>
+          <text x="56" y="33">{layers}</text>
+          <rect class="track" x="8" y="41" width="96" height="6" />
+          <rect class="held" x={8 + start * 3} y="41" width={count * 3} height="6" />
+        </g>
+      ))}
+    </svg>
+    <div class="controls" hidden>
+      <fieldset>
+        <legend>The MacBook is</legend>
+        <label><input type="radio" name="leap-phase" value="prefill" /> reading an early prompt token</label>
+        <label><input type="radio" name="leap-phase" value="decode" checked /> generating</label>
+      </fieldset>
+      <div><button type="button">Next hop</button></div>
+    </div>
+    <p role="status">The MacBook runs layers 0–19, then sends the activations to the Linux VM.</p>
+  </leap-experiment>
+</Experiment>
+
+<script>
+  const messages = {
+    decode: [
+      "The MacBook runs layers 0–19, then sends the activations to the Linux VM.",
+      "The Linux VM runs layers 20–28 and sends the activations to the Pi.",
+      "The Pi runs layers 29–31 and returns the result. The MacBook has been waiting to pick the next token.",
+    ],
+    prefill: [
+      "The MacBook runs layers 0–19 on a prompt token, sends it on and does not wait for a reply.",
+      "The Linux VM runs layers 20–28, fills its cache and passes the activations on.",
+      "The Pi runs layers 29–31 to fill its cache, then drops the output. Nothing goes back.",
+    ],
+  };
+
+  customElements.define("leap-experiment", class extends HTMLElement {
+    connectedCallback() {
+      const controls = this.querySelector<HTMLElement>(".controls")!;
+      if (!controls.hidden) return;
+      const status = this.querySelector('[role="status"]')!;
+      let step = 0;
+      const render = () => {
+        this.dataset.active = String(step % 3);
+        // Keeps counting so the token always travels clockwise.
+        this.style.setProperty("--step", String(step));
+        status.textContent = messages[this.dataset.phase as keyof typeof messages][step % 3];
+      };
+      controls.hidden = false;
+      controls.querySelector("button")!.addEventListener("click", () => {
+        step++;
+        render();
+      });
+      controls.addEventListener("change", (event) => {
+        this.dataset.phase = (event.target as HTMLInputElement).value;
+        render();
+      });
+    }
+  });
+</script>
+
+<style>
+  leap-experiment { display: block; }
+  svg { display: block; max-width: 30rem; margin-inline: auto; }
+  text { font: 12px var(--sans); fill: var(--ink); text-anchor: middle; }
+  .ring, .arrow { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+  .box { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; }
+  .track { fill: none; stroke: var(--muted); }
+  .held { fill: var(--blue); }
+  [data-active="0"] .d0 .box, [data-active="1"] .d1 .box, [data-active="2"] .d2 .box { fill: var(--gold); stroke: var(--accent); stroke-width: 2.5; }
+  .dropped, [data-phase="prefill"] .reply { display: none; }
+  [data-phase="prefill"] .dropped { display: inline; }
+  [data-phase="prefill"] .return { stroke: var(--muted); stroke-dasharray: 3 5; }
+  .token { transform-origin: 160px 150px; transform: rotate(calc(var(--step, 0) * 120deg)); transition: transform .5s ease-in-out; }
+  /* A prompt token never rides the return path: the next one just appears at the MacBook. */
+  [data-phase="prefill"][data-active="0"] .token { transition: none; }
+  .token circle { fill: var(--accent); }
+  .controls:not([hidden]) { display: flex; flex-direction: column; align-items: center; gap: .4rem; margin-top: 1rem; }
+  fieldset { justify-content: center; }
+  p { margin-top: .8rem; min-height: 4.7em; font: .95rem/1.55 var(--sans); text-align: center; }
+  @media (prefers-reduced-motion: reduce) { .token { transition: none; } }
+</style>

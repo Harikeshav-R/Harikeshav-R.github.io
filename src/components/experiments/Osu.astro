@@ -1,0 +1,57 @@
+---
+import Experiment from '../Experiment.astro';
+
+// 12-unit cap, 20px per unit (leaves room to draw an overrun): [label, units].
+const runs = {
+  light: [['G', 2], ['C', 1], ['G', 2], ['C', 1], ['G', 2], ['C', 1], ['G', 2], ['C', 1]],
+  heavy: [['G', 4], ['C', 1], ['G', 4], ['C', 1]],
+} as const;
+const bars = Object.entries(runs).map(([key, calls]) => {
+  let x = 16;
+  return { key, calls: calls.map(([label, units]) => ({ label, w: units * 20, x: (x += units * 20) - units * 20 })) };
+});
+---
+<Experiment title="Spending a fixed budget" caption="Illustrative cost units, not real prices or results. No accuracy is implied.">
+  <form method="dialog" data-experiment="osu">
+    <svg viewBox="0 0 320 120" role="img" aria-label="Generator and checker calls filling a budget capped at 12 units; a costlier generator fits fewer rounds">
+      <text x="136" y="20">spending cap: 12 units</text>
+      <rect class="cap" x="16" y="36" width="240" height="44" />
+      {bars.map(({ key, calls }) => (
+        <g class={key}>
+          {calls.map(({ label, w, x }) => (
+            <g>
+              <rect class={label} x={x + 1} y="38" width={w - 2} height="40" />
+              <text x={x + w / 2} y="63">{label}</text>
+            </g>
+          ))}
+        </g>
+      ))}
+      <g class="heavy">
+        <rect class="over" x="217" y="38" width="78" height="40" />
+        <text x="276" y="63">G ✕</text>
+      </g>
+      <text x="160" y="106">G = generator · C = checker</text>
+    </svg>
+    <fieldset>
+      <legend>Generator model (checker fixed at 1 unit)</legend>
+      <label><input type="radio" name="model" value="light" checked /> Lighter: 2 units</label>
+      <label><input type="radio" name="model" value="heavy" /> Heavier: 4 units</label>
+    </fieldset>
+    <div aria-live="polite">
+      <p class="light">Four generate-and-check rounds use all 12 units.</p>
+      <p class="heavy">Two rounds use 10 units. Another generator call needs 4, so stopping here avoids overrunning the cap.</p>
+    </div>
+  </form>
+</Experiment>
+
+<style>
+  svg { display: block; max-width: 34rem; margin-inline: auto; font: 13px var(--sans); fill: var(--ink); text-anchor: middle; }
+  .cap { fill: none; stroke: var(--ink); }
+  .G { fill: var(--blue); }
+  .C { fill: var(--gold); }
+  .over { fill: none; stroke: var(--accent); stroke-dasharray: 5 4; }
+  g { transition: opacity 0.25s, visibility 0.25s; }
+  form:has([value="light"]:checked) g.heavy, form:has([value="heavy"]:checked) g.light { opacity: 0; visibility: hidden; }
+  form:has([value="light"]:checked) p.heavy, form:has([value="heavy"]:checked) p.light { display: none; }
+  @media (prefers-reduced-motion: reduce) { g { transition: none; } }
+</style>

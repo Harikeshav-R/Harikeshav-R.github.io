@@ -10,6 +10,7 @@ const building = defineCollection({
     title: z.string(),
     deck: z.string(),
     order: z.number().int(),
+    repo: z.string().regex(/^[A-Za-z0-9_-][A-Za-z0-9_.-]*$/),
     marginFigure: z.string(),
     facts: z.array(z.string()).min(1),
     stack: z.array(z.string()).min(1),

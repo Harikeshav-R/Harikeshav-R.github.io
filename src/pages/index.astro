@@ -1,6 +1,7 @@
 ---
 import Base from "@/layouts/Base.astro";
 import Gpu from "@/components/Gpu.astro";
+import Offscreen from "@/components/Offscreen.astro";
 import Plate from "@/components/Plate.astro";
 import Row from "@/components/Row.astro";
 import SectionHead from "@/components/SectionHead.astro";
@@ -22,43 +23,42 @@ const since = (started: string) => `since ${formatShortMonthYear(new Date(`${sta
     <div data-drift="0.08">
       <h1><span class="ln"><span>Harikeshav</span></span>{" "}<span class="ln" style="--d:1"><span>Rameshkumar</span></span></h1>
       <p class="lede rise" style="--i:2">I build systems for <em>training</em> and <em>inference.</em></p>
+      <fieldset id="selected">
+        <legend>Illustrated index</legend>
+        <label><input type="radio" name="drawing" value="gpu" checked />Inside a GPU <small>Start here</small></label>
+        <label><input type="radio" name="drawing" value="leap" />One model, many machines <small>LEAP</small></label>
+        <label><input type="radio" name="drawing" value="epfl" />Sharing silicon <small>EPFL</small></label>
+      </fieldset>
       <p class="links">
         <a href={SITE.github}>GitHub</a>
         <a href={SITE.linkedin}>LinkedIn</a>
         <a href={`mailto:${SITE.email}`}>Email</a>
       </p>
     </div>
-    <Gpu />
+    <div class="stage">
+      <Gpu />
+      <article class="story leap">
+        <div style="view-transition-name:art-leap"><Plate id="leap" /></div>
+        <h2>What if the model won’t fit?</h2>
+        <p>I split 32 layers of Llama 3.2 11B across a MacBook Pro, a Linux VM and a Raspberry Pi. Giving them equal shares left the Mac waiting for the Pi.</p>
+        <a class="u" href="/building/leap/">Explore LEAP →</a>
+      </article>
+      <article class="story epfl">
+        <div style="view-transition-name:art-epfl"><Plate id="epfl" /></div>
+        <h2>Can two workloads share a GPU?</h2>
+        <p>Teaching a robot in simulation takes both graphics and compute. At EPFL, I’m testing whether they run side by side. So far, on an A100, they seem to take turns.</p>
+        <a class="u" href="/research/epfl/">Read the research →</a>
+      </article>
+    </div>
   </header>
 
-  <section aria-labelledby="selected">
-    <SectionHead id="selected" title="Selected work" />
-    <article class="feature">
-      <div class="story">
-        <span class="label">01 / Distributed inference</span>
-        <h3>One model,<br /><em>many machines.</em></h3>
-        <p>What if a model won’t fit on a single machine? I built LEAP to run Llama 3 70B across a ring of consumer devices. Each holds part of the model and passes its output to the next.</p>
-        <a class="u" href="/building/leap/">Explore LEAP →</a>
-      </div>
-      <Plate id="leap" />
-    </article>
-    <article class="feature reverse">
-      <div class="story">
-        <span class="label">02 / GPU research at EPFL</span>
-        <h3>Can two workloads<br /><em>share a GPU?</em></h3>
-        <p>Teaching a robot in simulation takes both graphics and compute. I’m testing whether they can run on different parts of the same GPU at once, or have to take turns.</p>
-        <a class="u" href="/research/epfl/">Read the research →</a>
-      </div>
-      <Plate id="epfl" />
-    </article>
-  </section>
-
   <section class="about" aria-labelledby="about">
-    <h2 id="about">About me</h2>
+    <div><h2 id="about">About me</h2><Offscreen /></div>
     <div>
       <p>I’m Harikeshav, a computer science undergraduate at Ohio State.</p>
       <p>I’m interested in the machinery behind modern AI, from the kernels that run on a single GPU to the distributed systems that train models across thousands of them.</p>
       <p>I build things to understand how they work, and do research to figure out how they could work better. Currently, I’m working with groups at MPI-SWS, EPFL, TU Munich and Ohio State.</p>
+      <p>Off screen, I’m into weightlifting, chess and speedcubing.</p>
       <p class="links"><a class="u" href="/cv/">Experience &amp; CV</a><a class="u" href="/now/">What I’m doing now</a></p>
     </div>
   </section>
@@ -101,31 +101,49 @@ const since = (started: string) => `since ${formatShortMonthYear(new Date(`${sta
 </Base>
 
 <style>
-  .cover, .feature, .index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6%; }
-  .cover, .feature { align-items: center; padding-block: clamp(3rem, 7vw, 6rem); }
-  .cover { min-height: min(72svh, 48rem); gap: 2%; }
+  .cover, .index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6%; }
+  .cover { align-items: center; padding-block: clamp(3rem, 6vw, 5.5rem); min-height: min(79svh, 52rem); gap: 3%; }
   h1 { font-size: clamp(3rem, 7.2vw, 5.65rem); letter-spacing: -.065em; line-height: .98; font-weight: 390; }
   .lede { margin-top: 1.6rem; font: clamp(1.15rem, 2vw, 1.55rem)/1.45 var(--sans); letter-spacing: -.035em; }
   .lede em { font: italic 1.15em var(--serif); color: var(--accent); }
   .cover .links a::after { content: ' ↗' / ''; color: var(--accent); }
   .cover .links a:hover { text-decoration: underline; text-underline-offset: .3em; }
-  .story { max-width: 28rem; }
-  .story p { font-size: 1.25rem; margin-block: 1.25rem; }
+  fieldset { border: 0; margin: clamp(1.4rem, 3vw, 2.6rem) 0 0; padding: 0; min-width: 0; max-width: 29rem; }
+  legend { position: absolute; clip-path: inset(50%); }
+  label { display: flex; align-items: center; gap: .6rem; min-height: 3.25rem; padding-block: .65rem; border-top: 1px solid var(--rule); cursor: pointer; font: 420 clamp(1.18rem, 2vw, 1.65rem)/1.1 var(--serif); letter-spacing: -.035em; }
+  label:last-child { border-bottom: 1px solid var(--rule); }
+  small { margin-left: auto; white-space: nowrap; font: .78rem var(--sans); color: var(--muted); letter-spacing: 0; }
+  input { appearance: none; flex: none; width: .55rem; height: .55rem; margin: 0 .25rem 0 0; border: 1px solid var(--muted); border-radius: 50%; cursor: pointer; }
+  input:checked { background: var(--accent); border-color: var(--accent); }
+  @media (forced-colors: active) { input { appearance: auto; width: 1rem; height: 1rem; } }
+  label:has(:checked), label:has(:checked) small { color: var(--accent); }
+  label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (hover: hover) { label:hover { color: var(--accent); } }
+  .stage { display: grid; align-items: center; }
+  .stage > :global(*) { grid-area: 1 / 1; min-width: 0; }
+  .story, .cover:has(input:not([value="gpu"]):checked) :global(.gpu) { visibility: hidden; opacity: 0; }
+  .cover:has([value="leap"]:checked) .leap, .cover:has([value="epfl"]:checked) .epfl { visibility: visible; opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .stage > :global(*) { transition: opacity .23s var(--ease), transform .4s var(--ease); }
+    .story { transform: translateY(8px); }
+    .cover:has([value="leap"]:checked) .leap, .cover:has([value="epfl"]:checked) .epfl { transform: none; }
+  }
+  .story { text-align: center; }
+  .story h2 { font: 430 clamp(1.55rem, 2.6vw, 2.15rem)/1.1 var(--serif); letter-spacing: -.045em; }
+  .story p { max-width: 39ch; margin: .65rem auto .85rem; text-wrap: pretty; line-height: 1.42; }
   .story a { font: .95rem var(--sans); }
-  h3 { font-size: clamp(2.6rem, 5vw, 4.35rem); line-height: 1.02; font-weight: 400; letter-spacing: -.05em; margin-top: 1.25rem; }
-  h3 em { color: var(--accent); }
-  .reverse { border-top: 1px solid var(--rule); }
-  .reverse .story { grid-area: 1 / 2; justify-self: center; }
-  .about { border-block: 1px solid var(--ink); padding-block: 3.5rem; display: grid; grid-template-columns: 20% minmax(0, 40rem); gap: 5%; }
+  .about { border-block: 1px solid var(--ink); padding-block: 3.5rem; display: grid; grid-template-columns: 22% minmax(0, 40rem); gap: 6%; }
   .about h2 { font-size: 2.1rem; font-weight: 420; letter-spacing: -.04em; }
   .about p:not(.links) { font-size: 1.33rem; line-height: 1.45; }
   .about p + p { margin-top: 1rem; }
   .index { row-gap: 0; }
   @media (max-width: 48rem) {
-    .cover, .feature, .about, .index { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-    .cover { padding-bottom: 2rem; }
+    .cover, .about, .index { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .cover { padding-block: 2.6rem 2rem; }
+    .stage { width: min(100%, 32rem); justify-self: center; }
+    fieldset { max-width: none; }
     .index { gap: 0; }
-    .reverse .story { grid-area: auto; justify-self: start; }
+    .about > div:first-child { display: flex; align-items: center; justify-content: space-between; }
     h1 { font-size: min(14vw, 6rem); }
     .about { padding-block: 2.5rem; gap: 1rem; }
   }

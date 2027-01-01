@@ -27,12 +27,12 @@ test("contact details are email, GitHub, LinkedIn and the site only", async ({ p
   await expect(head).not.toContainText(/phone|address/i);
 });
 
-test("GPA and graduation date are present, awards have no project links, five projects are listed", async ({ page }) => {
+test("GPA and graduation date are present, awards have no project links, current projects are listed", async ({ page }) => {
   await page.goto("/cv/");
   await expect(page.locator("#education")).toContainText("3.9 / 4.0");
   await expect(page.locator("#education")).toContainText("May 2028");
   await expect(page.locator("#awards a")).toHaveCount(0);
-  await expect(page.locator("#projects li")).toHaveCount(5);
+  await expect(page.locator("#projects li a")).toHaveText(["Penumbra-FHE", "LEAP", "Understudy", "Distill"]);
 });
 
 test("offers the PDF download", async ({ page }) => {

@@ -1,11 +1,12 @@
 ---
 title: Distill
-deck: Prompt compression with a fine-tuned BERT classifier; third place, NextHacks 2026
+repo: Distill
+deck: Prompt compression with a BERT classifier; third place, NextHacks 2026
 order: 4
 marginFigure: 68% fewer tokens
 facts:
-  - 68% token reduction
-  - "about 1.3% accuracy loss"
+  - 68% fewer input tokens
+  - "EM: 30.67% → 29.34%"
 award: Third place, The Token Company track, NextHacks 2026
 stack: [PyTorch, BERT, Hugging Face, tiktoken, FastAPI, React 19, Chrome MV3]
 diagram: distill
@@ -13,6 +14,37 @@ previewStat:
   value: 68%
   label: token reduction
 ---
-Distill compresses LLM prompts. A fine-tuned BERT token classifier scores every token by how necessary it is. A two-tier pruning engine, one tier for context and one for tokens, then cuts the prompt.
+import DistillExperiment from '@/components/experiments/Distill.astro';
+import CompressionTime from '@/components/experiments/CompressionTime.astro';
 
-A zero-hallucination constraint engine keeps code and structure intact while the rest is pruned.
+Long prompts carry a lot of padding: greetings, repeated setup, paragraphs that have nothing to do with the question. You pay for every token of it, and wait while the model reads it. I wanted to see how much could go before the answers got noticeably worse.
+
+Distill treats this as a labeling problem. A fine-tuned BERT classifier scores how much each token is worth keeping. Instead of asking another language model to summarize the prompt, I use those scores to decide what to delete.
+
+## Cut coarse, then fine
+
+BERT might read “compressing” as several fragments. I don’t want to send half a word, so Distill averages the fragments’ scores and keeps or drops the word whole. But the model that gets the prompt counts tokens differently. To choose a cutoff, I weight each word’s score by how many tokens it costs in the target tokenizer. The final count can still miss the budget slightly.
+
+Pruning happens in two tiers. The optional first tier removes whole chunks with low average scores. The second removes individual words from what's left. Try both.
+
+<DistillExperiment />
+
+## Anchors are a choice
+
+Some low-scoring things matter enormously: a question mark, a bracket, the `0` in a requirement. Distill can pin digits and any strings you list, which stops the word tier from treating them as filler.
+
+The tradeoff is that every pin takes up room in the budget, and a pin list only protects what you thought of. Chunk scores deliberately ignore pins, so one stray number can't rescue a paragraph of small talk. It also means Distill doesn't promise that code survives. If exact syntax matters, check it or leave it uncompressed.
+
+## What it cost
+
+On LongBench v2 with `gpt-4o-mini`, average input fell from 46,043 tokens to 14,733, a 68% cut.
+
+Time fell less: 12.06 seconds to 7.60 end to end. Of that 7.60, **5.49 seconds** went to compression on an Apple M3 and 2.11 to generation. After cutting the prompt by two thirds, I was spending more time shortening it than waiting for the answer.
+
+<CompressionTime />
+
+Exact match went from 30.67% to 29.34%, down 1.33 points. That's a small drop from an already modest baseline, not evidence that nothing important ever goes missing.
+
+## Where it plugs in
+
+The engine sits behind a FastAPI service, with a React playground and a Chrome extension that compresses prompts inside ChatGPT and Gemini. Distill took third place in The Token Company track at NextHacks 2026.

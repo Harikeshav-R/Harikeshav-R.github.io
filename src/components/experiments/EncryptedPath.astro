@@ -1,0 +1,158 @@
+---
+import Experiment from '../Experiment.astro';
+
+// Schematic only: a toy model f(x) = 2x + 1 with x = 3. Nothing here is encrypted or measured.
+const stages = [
+  { id: 'encrypt', label: 'Encrypt', cross: 'c(3) goes to the server', arrow: 'right',
+    where: 'The client turns the input 3 into ciphertext c(3) using its secret key. The input and key stay on your machine; there is no result yet.',
+    client: { key: 'used to encrypt', cipher: 'c(3)', cipherNote: 'ready to send', result: false },
+    server: { input: '', output: '', note: 'waiting for c(3)' } },
+  { id: 'evaluate', label: 'Evaluate', cross: 'nothing crosses', arrow: 'none',
+    where: 'The server computes 2x + 1 on c(3) and gets c(7), another ciphertext. The input and secret key are still only on your machine.',
+    client: { key: 'stays here', cipher: '', cipherNote: 'c(3) has left', result: false },
+    server: { input: 'c(3)', output: 'c(7)', note: 'computing on ciphertext' } },
+  { id: 'decrypt', label: 'Decrypt', cross: 'c(7) comes back', arrow: 'left',
+    where: 'The client receives c(7) and opens it with the secret key. The result, 7, appears only on your machine.',
+    client: { key: 'used to decrypt', cipher: 'c(7)', cipherNote: 'returned', result: true },
+    server: { input: '', output: '', note: 'c(7) sent back' } },
+];
+---
+
+<Experiment title="Follow one value across the boundary" caption="Illustrative, not measured: a toy integer model, f(x) = 2x + 1. c(…) stands for an encrypted value; no cryptography runs on this page.">
+  <div class="journey">
+    <fieldset>
+      <legend>Step</legend>
+      {stages.map((s, i) => <label><input type="radio" name="encrypted-path-step" value={s.id} checked={i === 0} />{s.label}</label>)}
+    </fieldset>
+
+    {stages.map(({ id, cross, arrow, where, client, server }) => (
+      <div class="stage" data-stage={id}>
+        <div class="map">
+          <svg viewBox="0 0 300 260" role="img" aria-label={`Client: input 3; secret key, ${client.key}; ciphertext ${client.cipher || 'none'}, ${client.cipherNote}; result ${client.result ? '7' : 'not yet'}.`}>
+            <path class="frame" d="M1 14V1h13M286 1h13v13M299 246v13h-13M14 259H1v-13" />
+            <text class="title" x="16" y="26">Client: your machine</text>
+
+            <path class="gold" d="M30 46h62l18 18v52H30z" />
+            <path d="M92 46v18h18M42 60h32M42 68h22" />
+            <text class="value" x="70" y="98">x = 3</text>
+            <text x="70" y="134">input</text>
+
+            <g class={client.key === 'stays here' ? '' : 'active'}>
+              <path class="gold" d="M191 66a22 22 0 1 0 0 30l5-6h62l12-9-12-9h-62zM232 90v13h10v-7h7v11h11V90" />
+              <circle class="hole" cx="175" cy="81" r="8" />
+              <path d="M203 81h52" />
+            </g>
+            <text x="214" y="134">secret key</text>
+            <text class="note" x="214" y="150">{client.key}</text>
+
+            {client.cipher ? (
+              <g class="cipher">
+                <path class="lavender" d="M36 170h68l18 24-18 24H36l-18-24z" />
+                <path class="hatch" d="M36 170l-9 36M52 170l-12 48M100 218l12-48M88 218l9-36" />
+                <text class="value" x="70" y="199">{client.cipher}</text>
+              </g>
+            ) : <path class="empty" d="M36 170h68l18 24-18 24H36l-18-24z" />}
+            <text x="70" y="236">ciphertext</text>
+            <text class="note" x="70" y="252">{client.cipherNote}</text>
+
+            {client.result ? (
+              <g class="active">
+                <rect class="sage" x="170" y="168" width="96" height="52" rx="3" />
+                <rect x="175" y="173" width="86" height="42" rx="1" />
+                <text class="value" x="218" y="200">7</text>
+              </g>
+            ) : <rect class="empty" x="170" y="168" width="96" height="52" rx="3" />}
+            <text x="218" y="236">result</text>
+            <text class="note" x="218" y="252">{client.result ? 'readable here' : 'not yet'}</text>
+          </svg>
+
+          <div class={`boundary ${arrow}`}>
+            <svg viewBox="0 0 64 24" aria-hidden="true">
+              {arrow === 'none' ? <path d="M8 12h14M42 12h14M27 5l10 14M37 5L27 19" /> : <path d="M4 12h54M46 4l13 8-13 8M10 7v10M17 8v8" />}
+            </svg>
+            <span>{cross}</span>
+          </div>
+
+          <svg viewBox="0 0 300 260" role="img" aria-label={`Server: holds evaluation keys, not the secret key; ${server.input ? `computes 2x + 1 on ${server.input}, giving ${server.output}` : server.note}.`}>
+            <path class="frame" d="M1 14V1h13M286 1h13v13M299 246v13h-13M14 259H1v-13" />
+            <text class="title" x="16" y="26">Server</text>
+
+            <path class="blue" d="M176 48l14-12h92l-14 12zM268 48l14-12v76l-14 12z" />
+            {[48, 74, 100].map((y) => (
+              <g>
+                <rect class="paper" x="176" y={y} width="92" height="24" />
+                <circle cx="188" cy={y + 12} r="3" />
+                <path d={`M206 ${y + 8}v8M214 ${y + 8}v8M222 ${y + 8}v8M230 ${y + 8}v8M240 ${y + 12}h18`} />
+              </g>
+            ))}
+
+            <path class="blue" d="M46 58a18 18 0 1 0 0 36a18 18 0 1 0 0-36zM64 72h58v8h-8v12h-9V80h-8v8h-9v-8H64z" />
+            <circle class="hole" cx="46" cy="76" r="6" />
+            <path d="M46 52v6M46 94v6M22 76h6M29 59l4 4M29 93l4-4" />
+            <text x="74" y="122">evaluation keys</text>
+
+            {server.input ? (
+              <g class="cipher">
+                <path class="lavender" d="M24 166h44l14 22-14 22H24l-14-22z" />
+                <text class="value" x="46" y="193">{server.input}</text>
+                <path class="lavender" d="M232 166h44l14 22-14 22h-44l-14-22z" />
+                <text class="value" x="254" y="193">{server.output}</text>
+              </g>
+            ) : <path class="empty" d="M24 166h44l14 22-14 22H24l-14-22zM232 166h44l14 22-14 22h-44l-14-22z" />}
+            <path class={server.input ? '' : 'frame'} d="M84 188h24M101 183l8 5-8 5M190 188h24M207 183l8 5-8 5" />
+            <g class={server.input ? 'active' : ''}>
+              <rect class="paper" x="112" y="160" width="76" height="56" rx="3" />
+              <path d="M124 160v-7M138 160v-7M152 160v-7M166 160v-7M124 216v7M138 216v7M152 216v7M166 216v7" />
+              <text class="value" x="150" y="193">2x + 1</text>
+            </g>
+            <text class="note" x="150" y="244">{server.note}</text>
+          </svg>
+        </div>
+        <p>{where}</p>
+      </div>
+    ))}
+  </div>
+</Experiment>
+
+<style>
+  .journey { container-type: inline-size; font: .95rem/1.5 var(--sans); }
+  /* CSS-only selection: works without JavaScript, starting on Encrypt. */
+  .journey:has(input[value=encrypt]:checked) .stage:not([data-stage=encrypt]),
+  .journey:has(input[value=evaluate]:checked) .stage:not([data-stage=evaluate]),
+  .journey:has(input[value=decrypt]:checked) .stage:not([data-stage=decrypt]) { display: none; }
+  fieldset legend { float: left; margin-right: 1.25rem; line-height: 44px; }
+
+  .map { display: grid; justify-items: center; align-items: center; gap: .5rem; clear: both; }
+  .map > svg { width: 100%; max-width: 22rem; fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linejoin: round; stroke-linecap: round; }
+  text { fill: var(--ink); stroke: none; font: 13px var(--sans); text-anchor: middle; }
+  .title { font: 500 18px var(--serif); text-anchor: start; }
+  .value { font: 500 16px var(--mono); }
+  .note { fill: var(--muted); font-style: italic; }
+  .gold { fill: var(--gold); }
+  .sage { fill: var(--sage); }
+  .blue { fill: var(--blue); }
+  .lavender { fill: var(--lavender); }
+  .paper, .hole { fill: var(--paper); }
+  .frame { stroke: var(--muted); }
+  .empty { stroke: var(--muted); stroke-dasharray: 4 5; }
+  .hatch { stroke-width: .6; opacity: .45; }
+  .active { color: var(--accent); }
+
+  .boundary { display: grid; justify-items: center; align-content: center; align-self: stretch; gap: .35rem; width: 100%; padding: .6rem 0; border-block: 1px dashed var(--accent); text-align: center; font-style: italic; color: var(--muted); }
+  .boundary svg { width: 4rem; height: 1.5rem; fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; rotate: 90deg; margin-block: 1.25rem; }
+  .boundary.left svg { rotate: -90deg; }
+  .boundary.none svg { rotate: 0deg; margin-block: 0; }
+  .stage p { margin: 1rem 0 0; }
+
+  @container (min-width: 36rem) {
+    .map { grid-template-columns: minmax(0, 1fr) 5.5rem minmax(0, 1fr); }
+    .boundary { padding: 0 .25rem; border-block: 0; border-inline: 1px dashed var(--accent); font-size: .85rem; line-height: 1.35; }
+    .boundary svg { rotate: 0deg; margin-block: 0; }
+    .boundary.left svg { rotate: 180deg; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cipher { animation: arrive .35s var(--ease); }
+    @keyframes arrive { from { opacity: 0; translate: 0 -8px; } }
+  }
+</style>

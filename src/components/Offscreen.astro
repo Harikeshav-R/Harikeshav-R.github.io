@@ -1,0 +1,33 @@
+---
+const stickers = ["sage", "paper", "gold", "blue", "lavender", "sage", "paper", "gold", "blue"];
+---
+<svg viewBox="0 0 220 172" aria-hidden="true" fill="var(--paper)" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">
+  <g transform="translate(59 12) rotate(-6 0 44)">
+    <ellipse cx="0" cy="82" rx="31" ry="5" fill="var(--lavender)" />
+    <path d="M-24 72 Q-23 58 -6 43 L-2 33 Q-9 32 -20 39 L-28 35 L-27 29 L-13 11 L-15 1 L-6 6 L0 0 L2 8 Q24 11 25 47 L21 72Z" fill="var(--blue)" />
+    <path d="M2 8 Q16 22 13 45 L9 56 M-2 33 L3 27 M-23 32l2-2 M-18 64Q-2 60 8 64M7 13l5-2M10 18l7-2M13 24l7-2M14 30l8-2M15 36l8-2M15 42l9-2" fill="none" />
+    <circle cx="-9" cy="17" r="1.7" fill="currentColor" />
+    <path d="M-24 70Q0 66 24 70L29 80Q0 88 -29 80Z" /><path d="M-25 75Q0 81 25 75" fill="none" />
+  </g>
+  <g transform="translate(156 15) rotate(9)">
+    {['matrix(1 .52 -1 .52 0 0)', 'matrix(1 .52 0 1 -39 20.28)', 'matrix(1 -.52 0 1 0 40.56)'].map((transform, face) => (
+      <g transform={transform}>
+        {stickers.map((_, i) => <rect x={13*(i%3)} y={13*Math.floor(i/3)} width="13" height="13" rx="1.6" fill={`var(--${stickers[(i + face*2)%9]})`} />)}
+      </g>
+    ))}
+  </g>
+  <g transform="translate(110 131) rotate(-8)">
+    <rect x="-103" y="-3" width="206" height="6" rx="1" />
+    {[-1, 1].map(side => <g transform={`scale(${side} 1)`}>
+      <rect x="53" y="-7" width="8" height="14" />
+      <rect x="61" y="-24" width="12" height="48" rx="3" fill="var(--sage)" />
+      <rect x="73" y="-24" width="12" height="48" rx="3" fill="var(--gold)" />
+      <rect x="85" y="-15" width="7" height="30" rx="2" />
+      <path d="M64 -18V17M76 -18V17M15 -3L20 3M21 -3L26 3M27 -3L32 3M33 -3L38 3" stroke-width=".8" />
+    </g>)}
+  </g>
+</svg>
+<style>
+  svg { display: block; width: min(100%, 13rem); margin-top: 2rem; }
+  @media (max-width: 48rem) { svg { width: min(45%, 9rem); margin: 0; } }
+</style>

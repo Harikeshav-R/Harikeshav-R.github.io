@@ -1,0 +1,79 @@
+---
+import Experiment from '../Experiment.astro';
+---
+<Experiment title="When does compression stop paying off?" caption="LongBench v2 averages. Move the slider to model a different compression time, holding generation fixed at 2.11 s. Only the 5.49 s setting was measured.">
+  <compression-time>
+    <svg viewBox="0 0 340 176" role="img" aria-label="Time to an answer with and without prompt compression. The dashed line marks the original 12.06 seconds.">
+      {Array.from({ length: 16 }, (_, i) => (
+        <g transform={`translate(${12 + i * 21} 0)`}>
+          <path d="M0 22V148" stroke="var(--rule)" stroke-dasharray="1 4" />
+          <path d="M0 148v5" />
+          {i % 3 === 0 && <text text-anchor="middle" y="168">{i}s</text>}
+        </g>
+      ))}
+      <text x="12" y="14">Original prompt · 12.06 s</text>
+      <rect x="12" y="25" width={12.06 * 21} height="26" fill="var(--blue)" />
+      <text x="12" y="99">With Distill</text>
+      <g transform="translate(12 109)">
+        <rect class="compression" width={5.49 * 21} height="26" fill="var(--gold)" />
+        <rect class="generation" x={5.49 * 21} width={2.11 * 21} height="26" fill="var(--blue)" />
+      </g>
+      <path d={`M${12 + 12.06 * 21} 15V148`} stroke="var(--accent)" stroke-dasharray="4 3" />
+      <g transform="translate(12 72)" stroke="var(--accent)">
+        <path class="difference" d={`M${7.60 * 21} -6v12m0 -6H${12.06 * 21}m0 -6v12`} />
+      </g>
+    </svg>
+    <div class="key"><span>Compression <b>5.49 s</b></span><span>Generation 2.11 s</span></div>
+    <output>7.60 s total · 4.46 s faster</output>
+    <div hidden>
+      <label>Compression time<input type="range" min="0" max="12" step="0.01" value="5.49" aria-valuetext="5.49 seconds" /></label>
+      <button type="button" value="5.49">Measured run</button>
+      <button type="button" value="9.95">Break-even</button>
+    </div>
+  </compression-time>
+</Experiment>
+
+<script>
+  customElements.define('compression-time', class extends HTMLElement {
+    connectedCallback() {
+      const controls = this.querySelector<HTMLElement>('[hidden]');
+      if (!controls) return;
+      const slider = controls.querySelector('input')!;
+      const compression = this.querySelector('.compression')!;
+      const generation = this.querySelector('.generation')!;
+      const difference = this.querySelector('.difference')!;
+      const time = this.querySelector('b')!;
+      const result = this.querySelector('output')!;
+      const render = () => {
+        const seconds = slider.valueAsNumber;
+        const total = seconds + 2.11;
+        const saved = Math.round((12.06 - total) * 100);
+        compression.setAttribute('width', String(seconds * 21));
+        generation.setAttribute('x', String(seconds * 21));
+        difference.setAttribute('d', `M${total * 21} -6v12m0 -6H${12.06 * 21}m0 -6v12`);
+        slider.setAttribute('aria-valuetext', `${seconds.toFixed(2)} seconds`);
+        time.textContent = `${seconds.toFixed(2)} s`;
+        const delta = saved === 0 ? 'no time saved' : `${(Math.abs(saved) / 100).toFixed(2)} s ${saved > 0 ? 'faster' : 'slower'}`;
+        result.value = `${total.toFixed(2)} s total · ${delta}`;
+      };
+      slider.addEventListener('input', render);
+      for (const button of controls.querySelectorAll('button')) {
+        button.addEventListener('click', () => { slider.value = button.value; render(); });
+      }
+      controls.hidden = false;
+    }
+  });
+</script>
+
+<style>
+  compression-time { display: block; text-align: center; font: .95rem/1.5 var(--sans); font-variant-numeric: tabular-nums; }
+  svg { display: block; max-width: 34rem; margin: auto; stroke: currentColor; fill: none; }
+  text { font: 12px var(--sans); stroke: none; fill: currentColor; }
+  .key { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.25rem; margin-top: .8rem; }
+  .key span::before { content: ''; display: inline-block; width: .7em; height: .7em; margin-right: .4em; background: var(--gold); border: 1px solid; }
+  .key span + span::before { background: var(--blue); }
+  output { display: block; margin: 1.25rem 0 .4rem; font: italic 1.4rem/1.3 var(--serif); color: var(--accent); }
+  compression-time label { display: flex; flex-wrap: wrap; margin: 0 auto .5rem; justify-content: center; gap: .75rem; }
+  input { width: min(100%, 18rem); height: 44px; cursor: pointer; }
+  button { margin: .2rem; }
+</style>

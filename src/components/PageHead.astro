@@ -11,7 +11,7 @@ const { title, deck, back, vt, meta, plate } = Astro.props;
     {deck && <p class="deck rise" style="--i:2">{deck}</p>}
     {meta && meta.length > 0 && <p class="meta-line rise" style="--i:3">{meta.join(" · ")}</p>}
   </div>
-  {plate && <div class="mast-art rise" style="--i:2"><Plate id={plate} /></div>}
+  {plate && <div class="mast-art rise" style={`--i:2;view-transition-name:art-${plate}`}><Plate id={plate} /></div>}
 </header>
 <hr class="thin draw" style="--dd:400ms" />
 

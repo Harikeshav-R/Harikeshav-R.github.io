@@ -1,19 +1,51 @@
 ---
 title: Penumbra-FHE
-deck: Machine-learning inference that never leaves ciphertext, in Rust
+repo: Penumbra-FHE
+deck: One quantized model, two ways to compute on encrypted data
 order: 1
-marginFigure: 8 operations
+marginFigure: 2 backends
 facts:
-  - 8 operations hand-mapped to tfhe-rs
-  - inputs and outputs stay encrypted
-stack: [Rust, tfhe-rs, PyO3, ONNX, PyTorch, Rayon, Python 3.12]
+  - TFHE and CKKS run one shared graph
+  - CKKS ran the Digits CNN 69.6× faster
+stack: [Rust, Python, ONNX, tfhe-rs, poulpy-ckks, PyO3]
 diagram: penumbra
 previewStat:
-  value: 8 ops
-  label: hand-mapped to tfhe-rs
+  value: 69.6×
+  label: CKKS speedup on a Digits CNN
 ---
-Penumbra-FHE runs trained PyTorch, scikit-learn and XGBoost models under fully homomorphic encryption. Inputs and outputs stay in ciphertext from start to finish.
+import Penumbra from '@/components/experiments/Penumbra.astro';
+import EncryptedPath from '@/components/experiments/EncryptedPath.astro';
 
-It is built as a narrow-waist, three-layer design. ONNX graphs are lowered to a versioned intermediate representation, and that representation is executed on tfhe-rs primitives. A PyO3 bridge connects it to Python, and the results are bit-for-bit exact.
+I built Penumbra-FHE to run ordinary machine-learning models on encrypted inputs. You export from PyTorch, scikit-learn or XGBoost to ONNX, calibrate and quantize, and get encrypted inference without writing the cryptographic circuit yourself.
 
-Eight operations are mapped to tfhe-rs by hand.
+I also wanted to answer a practical question: TFHE or CKKS? Comparing them through separate compilers and quantization policies makes it hard to tell what caused a difference, so both backends had to run the same model.
+
+## What stays the same
+
+The Python front end turns ONNX into a versioned, quantized graph. A Rust core validates it, fuses lookup tables and walks the graph. A `Backend` trait lets me change the arithmetic without rewriting the model. The client encrypts the input and keeps the secret key. The server computes on ciphertext and returns a prediction that only the client decrypts.
+
+A pure integer interpreter runs the same graph in cleartext and acts as the reference. TFHE works on small integers and evaluates nonlinearities as lookup tables; its outputs must match the reference exactly. CKKS packs many approximate values into one ciphertext and replaces nonlinearities with polynomials. It only has to stay within an error bound declared from calibration data.
+
+That distinction matters: exact means faithful to the quantized model, not to the original floating-point one.
+
+<EncryptedPath />
+
+## Where packing pays off
+
+I timed server evaluation separately from key generation and input encryption. Try switching from the shallow classifier to the CNN. The latency bars trade places, but the memory bars don’t.
+
+<Penumbra />
+
+Packing lets CKKS process many values together. On the Digits CNN, it cut median evaluation time from 75.37 seconds to 1.08. On the small 8×8 logistic regression shown here, TFHE edged ahead. The server also had to hold much larger evaluation keys for CKKS: 1,782.5 MB against 114.8 MB for TFHE.
+
+## Passing the bound was not enough
+
+The branching network is the result I would show first. CKKS had a maximum output error of 76.55, comfortably inside its declared bound of 137.35, while 80.28% of labels differed from the reference. A numerical tolerance says nothing about how close a model's decisions sit to one another, so I report label flips beside output error.
+
+Trees expose a different limit. I lower them into comparisons and linear layers, which TFHE evaluates in under five seconds. This leveled CKKS backend, without bootstrapping, rejects them before execution.
+
+## Making exactness cheaper
+
+TFHE's main cost is programmable bootstrapping, and wide integers need more of it. Giving every tensor the model's maximum width was simple but wasteful. Sizing each tensor to what it actually needs cut total bootstraps by 56.6% and made the benchmark models 2.37× faster end to end.
+
+My takeaway is not a universal winner. Choose by the shape of the model, the memory you can spend, and whether an approximate answer preserves the decision you care about.

@@ -1,9 +1,0 @@
----
-import { figures, type DiagramName } from "@/lib/diagrams";
-interface Props { name: DiagramName }
-const { svg, caption } = figures[Astro.props.name];
----
-<figure class="fig rise" style="--i:5">
-  <Fragment set:html={svg} />
-  <figcaption>{caption}</figcaption>
-</figure>

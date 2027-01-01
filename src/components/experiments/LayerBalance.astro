@@ -1,0 +1,169 @@
+---
+import Experiment from '../Experiment.astro';
+
+const names = ['MacBook', 'Linux VM', 'Pi 3B+'];
+// Server-rendered default: the even split, where the problem is visible.
+const even = [11, 11, 10];
+const stages = [
+  { held: '#0–10', busy: 16.5, state: 'waits' },
+  { held: '#11–21', busy: 36.7, state: 'waits' },
+  { held: '#22–31', busy: 100, state: 'sets the pace' },
+];
+const plates = Array.from({ length: 32 }, (_, i) => ({ x: 4 + i * 8.8, stage: i < 11 ? 0 : i < 22 ? 1 : 2 }));
+---
+
+<Experiment title="Move the cuts" caption="An illustration, not a benchmark. LEAP ran 20 / 9 / 3; the bars assume each machine's speed is proportional to that split, and show no measured times.">
+  <layer-balance data-cache="warm">
+    <svg viewBox="0 0 320 112" aria-hidden="true">
+      {plates.map(({ x, stage }) => (
+        <g class={`plate s${stage}`}>
+          <path class="front" d={`M${x} 24h7v70h-7z`} />
+          <path class="top" d={`M${x} 24l10-10h7l-10 10z`} />
+          <path class="side" d={`M${x + 7} 24l10-10v70l-10 10z`} />
+          <path class="cache" d={`M${x + 1.5} 80h4v9h-4z`} />
+        </g>
+      ))}
+      <path class="rail" d="M2 99H312M2 105H312" />
+    </svg>
+    <p class="key"><span>Each slab is one layer.</span> <span><i></i> its key-value cache</span></p>
+    <ul class="stages">
+      {stages.map(({ held, busy, state }, i) => (
+        <li class={`s${i}`}>
+          <b>{names[i]}</b>
+          <span class="held">{`${even[i]} layers `}<small>{held}</small></span>
+          <span class="bar" aria-hidden="true"><span style={`width:${busy}%`}></span></span>
+          <em>{state}</em>
+        </li>
+      ))}
+    </ul>
+    <div class="controls" hidden>
+      <fieldset>
+        <legend>Compare splits</legend>
+        <button type="button" data-split="11,22" aria-pressed="true">Even: 11 / 11 / 10</button>
+        <button type="button" data-split="20,29" aria-pressed="false">LEAP: 20 / 9 / 3</button>
+      </fieldset>
+      <label>First cut, MacBook to VM <input type="range" name="first" min="1" max="30" value="11" /></label>
+      <label>Second cut, VM to Pi <input type="range" name="second" min="2" max="31" value="22" /></label>
+    </div>
+    <p class="note" role="status">Split evenly, the Pi sets the pace while the MacBook and the VM sit idle.</p>
+    <div class="refill" hidden><button type="button">Read the prompt again</button></div>
+  </layer-balance>
+</Experiment>
+
+<script>
+  const names = ["MacBook", "Linux VM", "Pi 3B+"];
+  // Relative speeds are an assumption read off the split LEAP ran, not a measurement.
+  const speed = [20, 9, 3];
+
+  customElements.define("layer-balance", class extends HTMLElement {
+    connectedCallback() {
+      const controls = this.querySelector<HTMLElement>(".controls")!;
+      if (!controls.hidden) return;
+      const first = controls.querySelector<HTMLInputElement>('[name="first"]')!;
+      const second = controls.querySelector<HTMLInputElement>('[name="second"]')!;
+      const presets = controls.querySelectorAll<HTMLButtonElement>("[data-split]");
+      const plates = this.querySelectorAll(".plate");
+      const rows = this.querySelectorAll("li");
+      const status = this.querySelector('[role="status"]')!;
+      const refill = this.querySelector<HTMLElement>(".refill")!;
+
+      const render = () => {
+        const a = Number(first.value);
+        const b = Number(second.value);
+        const counts = [a, b - a, 32 - b];
+        const loads = counts.map((n, i) => n / speed[i]);
+        const slowest = Math.max(...loads);
+        const level = loads.every((load) => load === slowest);
+
+        plates.forEach((plate, i) => plate.setAttribute("class", `plate s${i < a ? 0 : i < b ? 1 : 2}`));
+        rows.forEach((row, i) => {
+          const start = [0, a, b][i];
+          const end = start + counts[i] - 1;
+          // Update text in place: nodes created here would miss Astro's scoped styles.
+          row.querySelector(".held")!.firstChild!.textContent = `${counts[i]} layer${counts[i] === 1 ? "" : "s"} `;
+          row.querySelector("small")!.textContent = `#${start}${end > start ? `–${end}` : ""}`;
+          row.querySelector<HTMLElement>(".bar span")!.style.width = `${(loads[i] / slowest) * 100}%`;
+          row.querySelector("em")!.textContent = level ? "level" : loads[i] === slowest ? "sets the pace" : "waits";
+        });
+        first.setAttribute("aria-valuetext", `MacBook holds ${a} layers`);
+        second.setAttribute("aria-valuetext", `Pi holds ${32 - b} layers`);
+        presets.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.split === `${a},${b}`)));
+
+        const limiting = names.filter((_, i) => loads[i] === slowest);
+        const pace = level
+          ? "the three stages finish level"
+          : `the ${limiting.join(" and ")} ${limiting.length === 1 ? "sets" : "set"} the pace`;
+        status.textContent = `${counts.join(" / ")}: ${pace}.`;
+      };
+
+      // Any move of a boundary is a /resize, which clears the whole cache.
+      const resize = () => {
+        render();
+        this.dataset.cache = "cold";
+        status.textContent += " Resizing cleared the key-value cache on every device.";
+        refill.hidden = false;
+      };
+
+      controls.addEventListener("input", (event) => {
+        // Every device keeps at least one layer, so a thumb pushes the other along.
+        if (Number(first.value) >= Number(second.value)) {
+          if (event.target === first) second.value = String(Number(first.value) + 1);
+          else first.value = String(Number(second.value) - 1);
+        }
+        resize();
+      });
+      presets.forEach((button) => button.addEventListener("click", () => {
+        if (button.getAttribute("aria-pressed") === "true") return;
+        [first.value, second.value] = button.dataset.split!.split(",");
+        resize();
+      }));
+      refill.querySelector("button")!.addEventListener("click", () => {
+        this.dataset.cache = "warm";
+        refill.hidden = true;
+        render();
+        status.textContent += " The prompt has been read again, so the cache is full.";
+        presets[0].focus();
+      });
+      controls.hidden = false;
+    }
+  });
+</script>
+
+<style>
+  layer-balance { display: block; }
+  .s0 { --device: var(--blue); }
+  .s1 { --device: var(--lavender); }
+  .s2 { --device: var(--sage); }
+  svg { display: block; }
+  .plate { transition: transform .35s ease-out; }
+  .plate path { fill: var(--device); stroke: var(--ink); stroke-width: .7; stroke-linejoin: round; transition: fill .35s ease-out; }
+  .plate.s1 { transform: translateX(10px); }
+  .plate.s2 { transform: translateX(20px); }
+  .plate .side { fill: color-mix(in srgb, var(--device) 70%, var(--ink)); }
+  .plate .cache { fill: var(--accent); stroke: none; }
+  [data-cache="cold"] .plate .cache { fill: var(--paper); stroke: var(--muted); stroke-width: .5; }
+  .rail { fill: none; stroke: var(--ink); stroke-width: .8; }
+  .key { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin: .4rem 0 0; font: italic .9rem/1.5 var(--serif); color: var(--muted); }
+  .key i { display: inline-block; width: .4rem; height: .75rem; background: var(--accent); }
+  [data-cache="cold"] .key i { background: none; border: 1px solid var(--muted); }
+
+  .stages { list-style: none; max-width: none; margin: 1.25rem 0 0; padding: 0; font: .95rem/1.4 var(--sans); }
+  .stages li { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; margin: 0; padding-block: .6rem; border-top: 1px solid var(--rule); }
+  b { font: 520 1.15rem/1.3 var(--serif); }
+  b::before { content: ""; display: inline-block; width: .7rem; height: .7rem; margin-right: .5rem; border: 1px solid var(--ink); background: var(--device); }
+  .held { text-align: right; font-variant-numeric: tabular-nums; }
+  small { color: var(--muted); }
+  /* Solid is working; hatching is time spent waiting on the slowest stage. */
+  .bar { align-self: center; height: .8rem; border: 1px solid var(--ink); background: repeating-linear-gradient(135deg, transparent 0 4px, var(--rule) 4px 5px); }
+  .bar span { display: block; height: 100%; background: var(--device); border-right: 1px solid var(--ink); transition: width .35s ease-out; }
+  em { min-width: 6.5rem; text-align: right; color: var(--muted); }
+
+  .controls:not([hidden]) { display: grid; gap: .25rem; margin-top: .5rem; }
+  .controls fieldset { gap: .5rem; }
+  legend { margin-bottom: .4rem; }
+  .controls label { display: grid; gap: 0; font: .95rem/1.45 var(--sans); }
+  input { width: 100%; height: 44px; cursor: pointer; }
+  p.note { margin-top: .8rem; min-height: 3.1em; font: .95rem/1.55 var(--sans); }
+  .refill { margin-top: .6rem; }
+  @media (prefers-reduced-motion: reduce) { .plate, .plate path, .bar span { transition: none; } }
+</style>

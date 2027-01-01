@@ -5,8 +5,9 @@ test.describe("home", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: "Harikeshav Rameshkumar" })).toBeVisible();
     await expect(page.locator(".lede")).toContainText("I build systems for training and inference.");
-    await expect(page.locator(".story > a")).toHaveText(["Explore LEAP →", "Read the research →"]);
-    await expect(page.locator('section[aria-labelledby="h-building"] .row')).toHaveCount(5);
+    await expect(page.getByRole("radio", { name: /GPU/ })).toBeChecked();
+    await expect(page.getByRole("navigation", { name: "GPU navigation" })).toBeInViewport({ ratio: 0.9 });
+    await expect(page.locator('section[aria-labelledby="h-building"] .row')).toHaveCount(4);
     await expect(page.locator('section[aria-labelledby="h-research"] .row')).toHaveCount(4);
     for (const name of ["Writing", "Notebook"]) {
       await expect(page.getByRole("contentinfo").getByRole("link", { name })).toBeVisible();
@@ -23,6 +24,8 @@ test.describe("home", () => {
     await expect(cur).toHaveCSS("transform", "matrix(1, 0, 0, 1, 650, 450)");
     await page.getByRole("link", { name: "GitHub" }).first().hover();
     await expect(cur).toHaveClass(/\blink\b/);
+    // Scrolling back from the footer also moves the intro through its parallax offset.
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.locator(".lede").hover();
     await expect(cur).toHaveClass(/\btext\b/);
     await page.getByRole("link", { name: /^LEAP/ }).hover();
@@ -59,7 +62,7 @@ test.describe("home", () => {
     const pv = page.locator("#preview");
     await expect(pv).toHaveClass(/\bon\b/);
     await expect(pv.locator("svg")).toBeVisible();
-    await expect(pv.locator(".stat")).toContainText("4×");
+    await expect(pv.locator(".stat")).toContainText("20/9/3");
   });
 
   test("wheel scrolling remains native and keeps scroll-linked drift", async ({ page }) => {
@@ -118,6 +121,22 @@ test.describe("reduced motion", () => {
     expect(fill).toBe("none");
     const anim = await page.locator(".lede").evaluate((el) => getComputedStyle(el).animationName);
     expect(anim).toBe("none");
+  });
+});
+
+test.describe("illustrated index without scripts", () => {
+  test.use({ javaScriptEnabled: false });
+  test("arrow keys switch the drawing and its destination together", async ({ page }) => {
+    await page.goto("/");
+    const gpu = page.getByRole("navigation", { name: "GPU navigation" });
+    await page.getByRole("radio", { name: /GPU/ }).focus();
+    for (const href of ["/building/leap/", "/research/epfl/"]) {
+      await page.keyboard.press("ArrowRight");
+      await expect(gpu).toBeHidden();
+      await expect(page.locator(".story:visible a")).toHaveAttribute("href", href);
+    }
+    await page.keyboard.press("ArrowRight");
+    await expect(gpu).toBeVisible();
   });
 });
 

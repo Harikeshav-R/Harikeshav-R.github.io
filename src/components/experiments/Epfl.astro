@@ -1,0 +1,45 @@
+---
+import Experiment from '../Experiment.astro';
+---
+<Experiment title="One GPU, two workloads" caption="Schematic, not a trace: block sizes and timings are not measurements.">
+  <form method="dialog" data-experiment="epfl">
+    <svg viewBox="0 0 320 180" role="img" aria-label="GPU area over time for graphics and CUDA work: taking turns on the whole GPU, or running side by side on separate parts">
+      <rect class="frame" x="8" y="12" width="304" height="138" rx="6" />
+      <g class="slice">
+        {[0, 1, 2, 3].map((i) => (
+          <g>
+            <rect class={i % 2 ? 'cuda' : 'gl'} x={14 + i * 74} y="18" width="70" height="126" />
+            <text x={49 + i * 74} y="85">{i % 2 ? 'CUDA' : 'OpenGL'}</text>
+          </g>
+        ))}
+      </g>
+      <g class="space">
+        <rect class="gl" x="14" y="18" width="292" height="61" />
+        <text x="160" y="53">OpenGL rendering</text>
+        <rect class="cuda" x="14" y="83" width="292" height="61" />
+        <text x="160" y="118">CUDA compute</text>
+      </g>
+      <text x="160" y="170">time →</text>
+    </svg>
+    <fieldset>
+      <legend>Schedule</legend>
+      <label><input type="radio" name="schedule" value="slice" checked /> Time-slicing</label>
+      <label><input type="radio" name="schedule" value="space" /> Spatial sharing</label>
+    </fieldset>
+    <div aria-live="polite">
+      <p class="slice">The two workloads take turns. So far, this is what the evidence points to on an A100 with the standard APIs.</p>
+      <p class="space">Both run at the same time on different parts of the GPU. This is the behavior being tested for.</p>
+    </div>
+  </form>
+</Experiment>
+
+<style>
+  svg { display: block; max-width: 34rem; margin-inline: auto; font: 13px var(--sans); fill: var(--ink); text-anchor: middle; }
+  .frame { fill: none; stroke: var(--ink); }
+  .gl { fill: var(--blue); }
+  .cuda { fill: var(--gold); }
+  g.slice, g.space { transition: opacity 0.25s, visibility 0.25s; }
+  form:has([value="slice"]:checked) .space, form:has([value="space"]:checked) .slice { opacity: 0; visibility: hidden; }
+  form:has([value="slice"]:checked) p.space, form:has([value="space"]:checked) p.slice { display: none; }
+  @media (prefers-reduced-motion: reduce) { g { transition: none !important; } }
+</style>

@@ -4,6 +4,10 @@ import Base from "@/layouts/Base.astro";
 import PageHead from "@/components/PageHead.astro";
 import SectionHead from "@/components/SectionHead.astro";
 import Row from "@/components/Row.astro";
+import Epfl from "@/components/experiments/Epfl.astro";
+import Mpi from "@/components/experiments/Mpi.astro";
+import Tum from "@/components/experiments/Tum.astro";
+import Osu from "@/components/experiments/Osu.astro";
 import { getResearch, getUpdates } from "@/lib/collections";
 import { forThread, updateSlug } from "@/lib/updates";
 import { formatShortDay, formatShortMonthYear } from "@/lib/dates";
@@ -17,6 +21,8 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
 const updates = forThread(await getUpdates(), entry.id);
+const experiments: Record<string, typeof Epfl> = { epfl: Epfl, "mpi-sws": Mpi, tum: Tum, osu: Osu };
+const Demo = experiments[entry.id];
 const started = formatShortMonthYear(new Date(`${d.started}-01T00:00:00Z`));
 ---
 <Base title={d.title} description={`${d.lab}: ${d.title}.`} section="research" type="article" ogImage={`/og/research/${entry.id}.png`}>
@@ -30,6 +36,7 @@ const started = formatShortMonthYear(new Date(`${d.started}-01T00:00:00Z`));
   />
   <div class="body">
     <div class="prose rise" style="--i:3"><Content /></div>
+    {Demo && <Demo />}
     <section class="built aside rise" style="--i:4">
       <h2>Tools</h2>
       <p>{d.tools.join(", ")}.</p>

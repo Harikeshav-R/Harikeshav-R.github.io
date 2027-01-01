@@ -1,17 +1,45 @@
 ---
 title: LEAP
-deck: Runs Llama 3 70B across a ring of consumer devices, in C++20
+repo: LEAP
+deck: Distributed inference in C++20 on a Mac, a Linux VM and a Raspberry Pi
 order: 2
-marginFigure: 4× smaller
+marginFigure: 20 / 9 / 3
 facts:
-  - 4× smaller footprint with INT8
-  - zero-copy kernel transport
+  - 32 layers split 20 / 9 / 3 across three machines
+  - INT8 weights about 4× smaller than FP32
+  - custom Linux kernel transport, with TCP and UDP fallbacks
 stack: [C++20, AVX2 and NEON, OpenMP, a Linux kernel module, LibTorch, CMake]
 diagram: leap
 previewStat:
-  value: 4×
-  label: smaller footprint (INT8)
+  value: 20/9/3
+  label: layer split across three machines
 ---
-LEAP is a distributed inference engine for large language models. It splits a model such as Llama 3 70B across a ring of ordinary devices using pipeline parallelism, so no single machine has to hold the whole model in VRAM.
+import Leap from '@/components/experiments/Leap.astro';
+import LayerBalance from '@/components/experiments/LayerBalance.astro';
 
-The compute kernels are hand-written for AVX2 and NEON. Devices pass activations to each other through a zero-copy transport implemented as a Linux kernel module, and weights are stored in a custom INT8 and FP32 serializer format.
+What can a Raspberry Pi with 1 GB of RAM contribute to a language model with 11 billion parameters? In my setup, the answer was three layers.
+
+I built LEAP to run models that don’t fit on one machine. It uses pipeline parallelism: the weights stay put, and only the intermediate results, called activations, travel around a one-way Ethernet ring. For Llama 3.2 11B, I gave the first 20 layers to an M3 Pro MacBook, the next nine to an ARM Linux VM and the last three to a Raspberry Pi 3B+.
+
+<Leap />
+
+## Reading and writing need different traffic
+
+For all but the last prompt token, each machine just needs to fill its key-value cache. The MacBook can send the next token’s activations without waiting for a reply. The Pi discards its output.
+
+The last prompt token is different. To predict what comes next, the MacBook needs the Pi’s result. It runs the output head, samples a token and starts another lap. One flag in the packet header tells the Pi when to send a reply.
+
+## The slowest stage sets the pace
+
+An even split, about ten or eleven layers each, looked fair and wasn't. The MacBook sat idle while the Pi worked through its share. Moving to 20, 9 and 3 layers, roughly in line with what each machine could do, brought their compute times close to level.
+
+I added a `/resize` command to move boundaries without restarting. The catch is the cache: a layer's keys and values live on whichever device ran it. Rather than migrate them, LEAP clears the cache after a resize. That is simple and never leaves stale entries behind, but everything the cache held is gone.
+
+<LayerBalance />
+
+## Down to the kernel
+
+The runtime has no PyTorch dependency; LibTorch is only used to export weights. The kernels are hand-written for AVX2 and NEON. With INT8, weights shrink to roughly a quarter of their FP32 size, while the normalization weights stay in FP32.
+
+On Linux, a kernel module can catch LEAP's UDP packets at a Netfilter hook, before the usual network stack, and copy them into a buffer shared with the inference process. That is still a copy, just a much shorter route. It also means running my code with kernel privileges, which is why ordinary TCP and UDP transports remain.
+

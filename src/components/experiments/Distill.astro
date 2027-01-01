@@ -1,0 +1,87 @@
+---
+import Experiment from '../Experiment.astro';
+
+// Hand-set scores. "word|w" scores low, "|p" is low punctuation, "|d" a low digit; "^" glues to the word before.
+const parse = (line: string) => line.split(' ').map((token) => {
+  const [word, flag] = token.split('|');
+  return { glued: word.startsWith('^'), text: word.replace('^', ''), flag };
+});
+const chunks = [
+  { label: 'chat · weak chunk', weak: true, tokens: parse('Thanks|w for|w all|w your|w help yesterday ^.|p I|w owe|w you|w 2|d coffees ^.|p') },
+  { label: 'request', tokens: parse('Could|w you|w please|w fix the|w bug in this|w function ^?|p It|w must return 0|d for|w an|w empty list ^.|p') },
+  { label: 'code', tokens: parse('def total ^(|p ^items ^)|p ^:|p return sum ^(|p ^items ^)|p if items else|w None|w') },
+];
+const options = [
+  ['tier1', 'Tier 1: drop weak chunks'],
+  ['tier2', 'Tier 2: drop weak words'],
+  ['punct', 'Pin punctuation and brackets'],
+  ['digit', 'Pin digits'],
+];
+---
+
+<Experiment title="What survives the cut?" caption="A hand-scored schematic, not model output. Pins protect only what you ask for, and only in the word tier: code can still break.">
+  <distill-experiment>
+    <fieldset hidden>
+      <legend>Pruning options</legend>
+      {options.map(([value, label]) => (
+        <label><input type="checkbox" value={value} checked={value === 'tier2'} />{label}</label>
+      ))}
+    </fieldset>
+    {chunks.map(({ label, weak, tokens }) => (
+      <div class="chunk" data-weak={weak}>
+        <span class="tag">{label}</span>
+        <p class:list={{ code: label === 'code' }}>{tokens.map((t, i) => (
+          <Fragment>{i > 0 && !t.glued && ' '}<span data-flag={t.flag} data-glued={t.glued || undefined}>{t.text}</span></Fragment>
+        ))}</p>
+      </div>
+    ))}
+    <p class="tag">Strikethrough marks cuts. Gold highlights show what a pin saved.</p>
+    <output hidden></output>
+  </distill-experiment>
+</Experiment>
+
+<script>
+  customElements.define("distill-experiment", class extends HTMLElement {
+    connectedCallback() {
+      const fieldset = this.querySelector("fieldset")!;
+      const output = this.querySelector("output")!;
+      const render = () => {
+        const on = new Set([...fieldset.querySelectorAll<HTMLInputElement>("input:checked")].map((input) => input.value));
+        const lines = [...this.querySelectorAll<HTMLElement>(".chunk")].map((chunk) => {
+          const dropped = on.has("tier1") && chunk.dataset.weak !== undefined;
+          chunk.classList.toggle("dropped", dropped);
+          let line = "";
+          let previousKept = false;
+          for (const word of chunk.querySelectorAll<HTMLElement>("p span")) {
+            const { flag, glued } = word.dataset;
+            const pinned = (flag === "p" && on.has("punct")) || (flag === "d" && on.has("digit"));
+            const gone = dropped || (on.has("tier2") && flag !== undefined && !pinned);
+            word.classList.toggle("gone", gone);
+            word.classList.toggle("saved", !gone && on.has("tier2") && pinned);
+            if (!gone) line += (line && !(glued !== undefined && previousKept) ? " " : "") + word.textContent;
+            previousKept = !gone;
+          }
+          return line;
+        });
+        output.textContent = `Sent to the model:\n${lines.filter(Boolean).join("\n")}`;
+      };
+      fieldset.hidden = output.hidden = false;
+      fieldset.addEventListener("change", render);
+      render();
+    }
+  });
+</script>
+
+<style>
+  distill-experiment { display: block; overflow-wrap: anywhere; }
+  .chunk { margin-top: .6rem; padding: .6rem .8rem; border: 1px solid var(--ink); border-radius: .4rem; }
+  .chunk.dropped { border-style: dashed; border-color: var(--muted); }
+  .chunk p { margin: .25rem 0 0; font: .95rem/1.7 var(--sans); }
+  .chunk p.code { font-family: var(--mono); }
+  .tag { display: block; margin: 0; color: var(--muted); font: .8rem var(--sans); }
+  p.tag { margin-top: .6rem; }
+  .gone { color: var(--muted); text-decoration: line-through; }
+  .saved { background: var(--gold); color: var(--ink); }
+  distill-experiment fieldset[hidden], fieldset[hidden] ~ p.tag { display: none; }
+  output:not([hidden]) { display: block; margin-top: .8rem; padding-top: .8rem; border-top: 1px solid var(--rule); white-space: pre-wrap; font: .9rem/1.6 var(--mono); }
+</style>

@@ -17,6 +17,21 @@ test("a thread page shows its summary, people and tools", async ({ page }) => {
   await expect(page.locator(".built")).toContainText("CUDA");
 });
 
+for (const [thread, choice, explanation] of [
+  ["epfl", "Spatial sharing", "Both run at the same time"],
+  ["mpi-sws", "Partition switch", "When training switches partitions"],
+  ["tum", "4", "Load 4: reading"],
+  ["osu", "Heavier: 4 units", "Two rounds use 10 units"],
+]) {
+  test(`${thread}: changing the example updates the explanation`, async ({ page }) => {
+    await page.goto(`/research/${thread}/`);
+    const outcome = page.locator("figure").getByText(explanation);
+    await expect(outcome).toBeHidden();
+    await page.getByRole("radio", { name: choice, exact: true }).check();
+    await expect(outcome).toBeVisible();
+  });
+}
+
 test.describe("launch state (no updates yet)", () => {
   test.skip(hasUpdates, "updates exist");
   test("shows intentional empty states", async ({ page }) => {

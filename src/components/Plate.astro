@@ -232,35 +232,6 @@ const plates: Record<string, () => string> = {
     );
   },
 
-  // Indoor floor plan: ray-traced paths over a signal-strength heat map.
-  "rssi-prediction"() {
-    const P = iso(145, 30);
-    let out = box(P, 0, 0, -8, 190, 120, 8);
-    for (let i = 0; i < 12; i++)
-      for (let j = 0; j < 8; j++) {
-        const dist = Math.hypot(i * 16 - 40, j * 15 - 40);
-        const c = dist < 32 ? "gold" : dist < 65 ? "sage" : dist < 100 ? "lavender" : "blue";
-        out += tile(P, i * (190 / 12), j * 15, 0, 190 / 12, 15, c, 'stroke-width=".25"');
-      }
-    out += box(P, 0, 0, 0, 190, 3, 22) + box(P, 0, 3, 0, 3, 117, 22);
-    for (const r of [18, 34, 50]) out += ellipse(...P(48, 48, 0), r * 1.22, r * 0.71, "none", thin);
-    out += box(P, 96, 3, 0, 3, 55, 22) + box(P, 96, 82, 0, 3, 38, 22) + box(P, 138, 66, 0, 52, 3, 22);
-    out += run(P, [[48, 48, 12], [96, 30, 12], [60, 3, 12]], dash);
-    out += run(P, [[48, 48, 12], [99, 70, 12], [160, 66, 12], [178, 30, 12]], dash);
-    out += run(P, [[48, 48, 12], [20, 120, 12], [80, 104, 12]], dash);
-    out += box(P, 40, 42, 0, 17, 12, 7);
-    for (const x of [42, 55]) out += run(P, [[x, 44, 7], [x, 44, 28]], 'stroke-width="1.6"');
-    for (const [x, y] of [[80, 104], [178, 30], [150, 100]])
-      out += run(P, [[x, y, 0], [x, y, 10]]) + ellipse(...P(x, y, 12), 2.5, 2.5, "ink");
-    return (
-      out +
-      ref(40, 53, 32, 138, 60) +
-      ref(42, 270, 45, 225, 78) +
-      ref(44, 286, 166, 193, 155) +
-      fig("4")
-    );
-  },
-
   // Candidate fixes rehearsed on twins; a safety gate stands before production.
   understudy() {
     const pods = (P: Iso, fill: string) => {

@@ -1,0 +1,55 @@
+---
+import Experiment from '../Experiment.astro';
+
+// Each entry: slot position, then the arrow (shaft + head) to the next load.
+const loads = [
+  { name: 'A', next: 'B', x: 20, y: 38, arrow: 'M50 70 V138 m-6 -9 l6 9 l6 -9' },
+  { name: 'B', next: 'C', x: 20, y: 140, arrow: 'M82 150 L190 70 m-11 0 h11 l-4 10' },
+  { name: 'C', next: 'D', x: 180, y: 38, arrow: 'M210 70 V138 m-6 -9 l6 9 l6 -9' },
+  { name: 'D', next: 'A', x: 180, y: 140, arrow: 'M178 150 L82 70 m4 10 l-4 -10 h11' },
+];
+---
+<Experiment title="Follow the pointer" caption="Schematic layout with four loads on four pages; no latencies are shown or implied.">
+  <form method="dialog" data-experiment="tum">
+    <svg viewBox="0 0 320 210" role="img" aria-label="Four memory pages, each holding one element that stores the address of the next: A to B to C to D and back to A">
+      {[[8, 10, 1], [168, 10, 2], [8, 112, 3], [168, 112, 4]].map(([x, y, n]) => (
+        <g>
+          <rect class="page" x={x} y={y} width="144" height="88" rx="8" />
+          <text x={x + 110} y={y + 18}>page {n}</text>
+        </g>
+      ))}
+      {loads.map(({ name, next, x, y, arrow }, i) => (
+        <g class={`s${i + 1}`}>
+          <path class="arrow" d={arrow} />
+          <rect class="slot" x={x} y={y} width="60" height="30" rx="4" />
+          <text x={x + 30} y={y + 20}>{name} → {next}</text>
+        </g>
+      ))}
+    </svg>
+    <fieldset>
+      <legend>Load</legend>
+      {loads.map((_, i) => <label><input type="radio" name="load" value={i + 1} checked={i === 0} /> {i + 1}</label>)}
+    </fieldset>
+    <div aria-live="polite">
+      {loads.map(({ name, next }, i) => (
+        <p class={`s${i + 1}`}>Load {i + 1}: reading {name} returns the address of {next}. The next load cannot start until this one has finished.</p>
+      ))}
+    </div>
+    <p>Every hop here lands on a different page, so each address may need its own translation. Controlled layouts help separate that cost from cache effects.</p>
+  </form>
+</Experiment>
+
+<style>
+  svg { display: block; max-width: 34rem; margin-inline: auto; font: 13px var(--sans); fill: var(--ink); text-anchor: middle; }
+  .page { fill: none; stroke: var(--rule); }
+  .slot { fill: var(--blue); stroke: var(--ink); transition: fill 0.25s; }
+  .arrow { fill: none; stroke: var(--accent); stroke-width: 2.5; opacity: 0; transition: opacity 0.25s; }
+  form:has([value="1"]:checked) g.s1 .arrow, form:has([value="2"]:checked) g.s2 .arrow,
+  form:has([value="3"]:checked) g.s3 .arrow, form:has([value="4"]:checked) g.s4 .arrow { opacity: 1; }
+  form:has([value="1"]:checked) g.s1 .slot, form:has([value="2"]:checked) g.s2 .slot,
+  form:has([value="3"]:checked) g.s3 .slot, form:has([value="4"]:checked) g.s4 .slot { fill: var(--gold); stroke-width: 2.5; }
+  form:has([value="1"]:checked) p:is(.s2, .s3, .s4), form:has([value="2"]:checked) p:is(.s1, .s3, .s4),
+  form:has([value="3"]:checked) p:is(.s1, .s2, .s4), form:has([value="4"]:checked) p:is(.s1, .s2, .s3) { display: none; }
+  label { min-width: 44px; }
+  @media (prefers-reduced-motion: reduce) { .slot, .arrow { transition: none; } }
+</style>
