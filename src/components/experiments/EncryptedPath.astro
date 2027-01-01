@@ -127,7 +127,7 @@ const stages = [
   text { fill: var(--ink); stroke: none; font: 13px var(--sans); text-anchor: middle; }
   .title { font: 500 18px var(--serif); text-anchor: start; }
   .value { font: 500 16px var(--mono); }
-  .note { fill: var(--muted); font-style: italic; }
+  .note { fill: var(--muted); }
   .gold { fill: var(--gold); }
   .sage { fill: var(--sage); }
   .blue { fill: var(--blue); }
@@ -138,7 +138,7 @@ const stages = [
   .hatch { stroke-width: .6; opacity: .45; }
   .active { color: var(--accent); }
 
-  .boundary { display: grid; justify-items: center; align-content: center; align-self: stretch; gap: .35rem; width: 100%; padding: .6rem 0; border-block: 1px dashed var(--accent); text-align: center; font-style: italic; color: var(--muted); }
+  .boundary { display: grid; justify-items: center; align-content: center; align-self: stretch; gap: .35rem; width: 100%; padding: .6rem 0; border-block: 1px dashed var(--accent); text-align: center; color: var(--muted); }
   .boundary svg { width: 4rem; height: 1.5rem; fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; rotate: 90deg; margin-block: 1.25rem; }
   .boundary.left svg { rotate: -90deg; }
   .boundary.none svg { rotate: 0deg; margin-block: 0; }

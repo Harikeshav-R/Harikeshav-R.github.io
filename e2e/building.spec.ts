@@ -21,7 +21,7 @@ test("a project page shows title, facts, prose, figure and stack", async ({ page
   const ring = page.locator("figure").filter({ has: page.locator("leap-experiment") });
   await expect(ring.locator("svg")).toBeVisible();
   await expect(ring.locator("figcaption")).toContainText("32 layers");
-  await expect(ring.locator("figcaption")).toHaveCSS("font-style", "italic");
+  await expect(ring.locator("figcaption")).toHaveCSS("font-style", "normal");
   await expect(page.locator(".built")).toContainText("C++20");
   await expect(page.getByRole("link", { name: "← Projects" })).toHaveAttribute("href", "/building/");
 });

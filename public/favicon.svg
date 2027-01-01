@@ -1,5 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#1e1e2e"/>
-  <text x="6" y="22" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="#cba6f7">&gt;</text>
-  <rect x="17" y="19" width="9" height="3" rx="1" fill="#a6e3a1"/>
+  <rect width="32" height="32" rx="7" fill="#f4f0e7"/>
+  <g stroke="#282824" stroke-linejoin="round" stroke-width="1.1">
+    <path d="M3 19 18 11 29 16 14 24Z" fill="#a8bba6"/>
+    <path d="M3 19v3l11 5v-3m0 0 15-8v3l-15 8" fill="#8da38e"/>
+    <path d="M3 12 18 4 29 9 14 17Z" fill="#eee9df"/>
+    <path d="M3 12v3l11 5v-3m0 0 15-8v3l-15 8" fill="#d8d3c9"/>
+    <ellipse cx="11" cy="12" rx="3.1" ry="2.1" transform="rotate(-27 11 12)" fill="#c5b7d1"/>
+    <ellipse cx="21" cy="8.6" rx="3.1" ry="2.1" transform="rotate(-27 21 8.6)" fill="#c5b7d1"/>
+  </g>
 </svg>

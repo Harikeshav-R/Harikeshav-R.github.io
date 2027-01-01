@@ -12,8 +12,8 @@ const box = (st: Style, x: number, y: number, w: number, h: number, label: strin
 const arrow = (st: Style, x1: number, y: number, x2: number): string =>
   `<path d="M${x1} ${y}H${x2}M${x2 - st.head - 1} ${y - st.head}L${x2} ${y}L${x2 - st.head - 1} ${y + st.head}"/>`;
 
-const label = (x: number, y: number, text: string, italic = false): string =>
-  `<text x="${x}" y="${y}" text-anchor="middle" fill="currentColor" stroke="none"${italic ? ' font-style="italic"' : ""}>${esc(text)}</text>`;
+const label = (x: number, y: number, text: string): string =>
+  `<text x="${x}" y="${y}" text-anchor="middle" fill="currentColor" stroke="none">${esc(text)}</text>`;
 
 const preview = (body: string): string =>
   `<svg viewBox="0 0 280 96" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true" font-family="JetBrains Mono Variable, ui-monospace, monospace" font-size="9">${body}</svg>`;
