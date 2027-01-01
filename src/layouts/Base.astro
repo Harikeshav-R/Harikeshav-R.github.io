@@ -47,7 +47,7 @@ const image = new URL(ogImage, Astro.site);
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-P9FS5FKSH1"></script>
     <script is:inline>
       window.dataLayer = window.dataLayer || [];
-      function gtag() { dataLayer.push(arguments); }
+      function gtag(...args) { window.dataLayer.push(args); }
       gtag("js", new Date());
       gtag("config", "G-P9FS5FKSH1");
     </script>
