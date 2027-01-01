@@ -4,10 +4,13 @@ test.describe("home", () => {
   test("shows the masthead, lede and sections with their rows", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: "Harikeshav Rameshkumar" })).toBeVisible();
-    await expect(page.locator(".lede")).toContainText("I build low-level systems and production AI.");
+    await expect(page.locator(".lede")).toContainText("I build systems for training and inference.");
+    await expect(page.locator(".story > a")).toHaveText(["Explore LEAP →", "Read the research →"]);
     await expect(page.locator('section[aria-labelledby="h-building"] .row')).toHaveCount(5);
     await expect(page.locator('section[aria-labelledby="h-research"] .row')).toHaveCount(4);
-    await expect(page.getByRole("heading", { level: 2, name: "Writing" })).toBeVisible();
+    for (const name of ["Writing", "Notebook"]) {
+      await expect(page.getByRole("contentinfo").getByRole("link", { name })).toBeVisible();
+    }
   });
 
   test("custom cursor changes shape over links, rows and text", async ({ page }) => {
@@ -20,10 +23,10 @@ test.describe("home", () => {
     await expect(cur).toHaveCSS("transform", "matrix(1, 0, 0, 1, 650, 450)");
     await page.getByRole("link", { name: "GitHub" }).first().hover();
     await expect(cur).toHaveClass(/\blink\b/);
-    await page.getByRole("link", { name: /^LEAP/ }).hover();
-    await expect(cur).toHaveClass(/\brow\b/);
     await page.locator(".lede").hover();
     await expect(cur).toHaveClass(/\btext\b/);
+    await page.getByRole("link", { name: /^LEAP/ }).hover();
+    await expect(cur).toHaveClass(/\brow\b/);
   });
 
   test("turning on reduced motion tears down active motion", async ({ page }) => {
@@ -49,7 +52,10 @@ test.describe("home", () => {
 
   test("hovering a project row shows a preview with its diagram and stat", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: /^LEAP/ }).hover();
+    const project = page.getByRole("link", { name: /^LEAP/ });
+    // Scrolling dismisses previews; finish scrolling before moving the pointer.
+    await project.scrollIntoViewIfNeeded();
+    await project.hover();
     const pv = page.locator("#preview");
     await expect(pv).toHaveClass(/\bon\b/);
     await expect(pv.locator("svg")).toBeVisible();
@@ -67,12 +73,17 @@ test.describe("home", () => {
     await page.mouse.wheel(0, 300);
     expect(await wheelEvent).toBe(false);
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(300);
-    await expect(page.locator("h1[data-drift]")).toHaveCSS("translate", "0px 42px");
+    await expect.poll(() => page.locator(".cover [data-drift]").evaluate(el => getComputedStyle(el).translate)).not.toBe("none");
+    const title = await page.locator("h1").boundingBox();
+    const lede = await page.locator(".lede").boundingBox();
+    expect(title!.y + title!.height).toBeLessThan(lede!.y);
   });
 
   test("section rules draw in when their heading is on screen", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator('section[aria-labelledby="h-building"] .fill')).toHaveClass(/\bin\b/);
+    const rule = page.locator('section[aria-labelledby="h-building"] .fill');
+    await rule.scrollIntoViewIfNeeded();
+    await expect(rule).toHaveClass(/\bin\b/);
   });
 
   test("no horizontal scroll at 320px", async ({ page }) => {
@@ -83,6 +94,19 @@ test.describe("home", () => {
 });
 
 test.describe("reduced motion", () => {
+  test("GPU destinations remain keyboard accessible", async ({ page }) => {
+    await page.goto("/");
+    const gpu = page.getByRole("navigation", { name: "GPU navigation" });
+    for (const [name, href] of [["Projects", "/building/"], ["Research", "/research/"], ["CV", "/cv/"]]) {
+      const link = gpu.getByRole("link", { name });
+      await link.focus();
+      await expect(link).toBeFocused();
+      await expect(gpu.locator(".cooler .layer").first()).toHaveCSS("translate", "none");
+      await expect(link).toHaveAttribute("href", href);
+    }
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/cv\/$/);
+  });
   test.use({ reducedMotion: "reduce" });
   test("turns off the cursor, preview, scroll effects and animations", async ({ page }) => {
     await page.goto("/");
@@ -92,12 +116,17 @@ test.describe("reduced motion", () => {
     await expect(page.locator("html")).not.toHaveClass(/has-cursor/);
     const fill = await page.locator('section[aria-labelledby="h-building"] .fill').evaluate((el) => getComputedStyle(el).transform);
     expect(fill).toBe("none");
-    const anim = await page.locator(".lede-wrap").evaluate((el) => getComputedStyle(el).animationName);
+    const anim = await page.locator(".lede").evaluate((el) => getComputedStyle(el).animationName);
     expect(anim).toBe("none");
   });
 });
 
 test.describe("touch", () => {
+  test("one tap opens the GPU research destination", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("navigation", { name: "GPU navigation" }).getByRole("link", { name: "Research" }).tap();
+    await expect(page).toHaveURL(/\/research\/$/);
+  });
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
   test("has no custom cursor or preview", async ({ page }) => {
     await page.goto("/");

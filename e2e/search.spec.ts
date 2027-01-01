@@ -71,6 +71,7 @@ test("arrow keys move the active option", async ({ page }) => {
   await page.keyboard.press("Control+k");
   const box = page.getByRole("combobox");
   await box.fill("gpu");
+  await expect(page.getByRole("option").nth(1)).toContainText(/GPU/i);
   await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("option").nth(1)).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("ArrowUp");
@@ -122,6 +123,7 @@ test("Download CV starts a PDF download", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Control+k");
   await page.getByRole("combobox").fill("download cv");
+  await expect(page.getByRole("option").first()).toContainText("Download CV");
   const download = page.waitForEvent("download");
   await page.keyboard.press("Enter");
   expect((await download).suggestedFilename()).toBe("CV.pdf");

@@ -16,7 +16,6 @@ const researchList = researchRoles(threads, pastResearch);
 <Base
   title="CV"
   section="cv"
-  col="44rem"
   description="Curriculum vitae of Harikeshav Rameshkumar: industry experience, research, education, selected projects, awards and skills."
   ogImage="/og/cv.png"
 >
@@ -33,17 +32,17 @@ const researchList = researchRoles(threads, pastResearch);
   </header>
   <hr class="thin draw" style="--dd:400ms" />
 
-  <section class="section" id="industry" aria-labelledby="h-industry">
+  <section class="section cv-sec" id="industry" aria-labelledby="h-industry">
     <SectionHead id="h-industry" title="Industry experience" />
     {industryRoles.map((r) => <CvRole role={r} />)}
   </section>
 
-  <section class="section" id="research" aria-labelledby="h-research">
+  <section class="section cv-sec" id="research" aria-labelledby="h-research">
     <SectionHead id="h-research" title="Research" />
     {researchList.map((r) => <CvRole role={r} />)}
   </section>
 
-  <section class="section" id="education" aria-labelledby="h-education">
+  <section class="section cv-sec" id="education" aria-labelledby="h-education">
     <SectionHead id="h-education" title="Education" />
     <article class="role">
       <span class="dates">Expected {education.graduation}</span>
@@ -54,7 +53,7 @@ const researchList = researchRoles(threads, pastResearch);
     </article>
   </section>
 
-  <section class="section" id="projects" aria-labelledby="h-projects">
+  <section class="section cv-sec" id="projects" aria-labelledby="h-projects">
     <SectionHead id="h-projects" title="Selected projects" />
     <!-- Projects are undated; they keep the curated order from the building collection. -->
     <ul class="cv-list">
@@ -67,14 +66,14 @@ const researchList = researchRoles(threads, pastResearch);
     </ul>
   </section>
 
-  <section class="section" id="awards" aria-labelledby="h-awards">
+  <section class="section cv-sec" id="awards" aria-labelledby="h-awards">
     <SectionHead id="h-awards" title="Awards" />
     <ul class="cv-list">
       {awards.map((a) => <li><span class="yr">{a.year}</span>{a.line}</li>)}
     </ul>
   </section>
 
-  <section class="section" id="skills" aria-labelledby="h-skills">
+  <section class="section cv-sec" id="skills" aria-labelledby="h-skills">
     <SectionHead id="h-skills" title="Skills" />
     <dl class="skills">
       {skills.map((s) => (<><dt>{s.category}</dt><dd>{s.items.join(", ")}</dd></>))}

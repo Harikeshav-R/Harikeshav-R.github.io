@@ -4,8 +4,8 @@ import { rank, type SearchEntry } from "./search";
 const e = (title: string, extra: Partial<SearchEntry> = {}): SearchEntry => ({ title, url: `/${title}`, kind: "Page", ...extra });
 const entries: SearchEntry[] = [
   e("Home"),
-  e("LEAP", { kind: "Building", hint: "Runs Llama 3 70B", keywords: "C++20 distributed inference" }),
-  e("Penumbra-FHE", { kind: "Building", keywords: "Rust encryption" }),
+  e("LEAP", { kind: "Projects", hint: "Runs Llama 3 70B", keywords: "C++20 distributed inference" }),
+  e("Penumbra-FHE", { kind: "Projects", keywords: "Rust encryption" }),
   e("GPU TLB characterization", { kind: "Research", hint: "TU Munich", keywords: "CUDA benchmark" }),
   e("GPU resource sharing for robotic learning", { kind: "Research", hint: "EPFL" }),
   e("Download CV", { kind: "Action", keywords: "resume pdf" }),

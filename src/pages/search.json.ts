@@ -16,7 +16,7 @@ export const GET: APIRoute = async () => {
 
   const entries: SearchEntry[] = [
     { title: "Home", url: "/", kind: "Page" },
-    { title: "Building", url: "/building/", kind: "Page", keywords: "projects" },
+    { title: "Projects", url: "/building/", kind: "Page", keywords: "building" },
     { title: "Research", url: "/research/", kind: "Page", keywords: "threads updates" },
     { title: "Writing", url: "/writing/", kind: "Page", keywords: "blog posts" },
     { title: "Notebook", url: "/notebook/", kind: "Page", keywords: "notes" },
@@ -34,7 +34,7 @@ export const GET: APIRoute = async () => {
     { title: "Awards", url: "/cv/#awards", kind: "CV", keywords: "hackathon" },
     { title: "Skills", url: "/cv/#skills", kind: "CV", keywords: "languages tools" },
     ...building.map((b) => ({
-      title: b.data.title, url: `/building/${b.id}/`, kind: "Building" as const,
+      title: b.data.title, url: `/building/${b.id}/`, kind: "Projects" as const,
       hint: b.data.deck, keywords: b.data.stack.join(" "),
     })),
     ...research.map((t) => ({

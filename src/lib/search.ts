@@ -1,4 +1,4 @@
-export type SearchKind = "Page" | "Building" | "Research" | "Update" | "Writing" | "Notebook" | "CV" | "Action";
+export type SearchKind = "Page" | "Projects" | "Research" | "Update" | "Writing" | "Notebook" | "CV" | "Action";
 
 export interface SearchEntry {
   title: string;

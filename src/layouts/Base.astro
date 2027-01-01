@@ -20,7 +20,7 @@ interface Props {
 }
 const {
   title, description = SITE.description, ogImage = "/og/index.png",
-  section, home = false, type = "website", col = "40rem",
+  section, home = false, type = "website", col = "71.25rem",
 } = Astro.props;
 const fullTitle = title ? `${title} — ${SITE.name}` : SITE.name;
 const canonical = new URL(Astro.url.pathname, Astro.site);

@@ -28,7 +28,7 @@ test("the skip link is the first tab stop and focus is always visible", async ({
 });
 
 test("the current section is marked in the navigation", async ({ page }) => {
-  for (const [p, name] of [["/building/", "Building"], ["/research/epfl/", "Research"], ["/cv/", "CV"]] as const) {
+  for (const [p, name] of [["/building/", "Projects"], ["/research/epfl/", "Research"], ["/cv/", "CV"]] as const) {
     await page.goto(p);
     await expect(page.locator('nav[aria-label="Primary"] a[aria-current="page"]')).toHaveText(name);
   }

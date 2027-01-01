@@ -16,7 +16,7 @@ const d = entry.data;
 const facts = [...d.facts, ...(d.award ? [d.award] : [])];
 ---
 <Base title={d.title} description={d.deck} section="building" type="article" ogImage={`/og/building/${entry.id}.png`}>
-  <PageHead title={d.title} deck={d.deck} back={{ href: "/building/", label: "Building" }} vt={`t-${entry.id}`} />
+  <PageHead title={d.title} deck={d.deck} back={{ href: "/building/", label: "Projects" }} vt={`t-${entry.id}`} plate={entry.id} />
   <div class="body">
     <ul class="facts rise" style="--i:3">{facts.map((f) => <li class="m">{f}</li>)}</ul>
     <div class="prose rise" style="--i:3"><Content /></div>

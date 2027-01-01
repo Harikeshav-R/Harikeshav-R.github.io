@@ -21,6 +21,7 @@ const title = d.title ?? formatDay(d.date);
   meta={d.title ? [formatDay(d.date)] : undefined}
   description={excerpt(entry.body ?? "", 160) || "A note from my notebook."}
   section="notebook"
+  plate="notebook"
   ogImage={`/og/notebook/${entry.id}.png`}
   vt={`t-${entry.id}`}
 >

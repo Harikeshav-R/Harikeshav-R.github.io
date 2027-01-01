@@ -14,11 +14,12 @@ interface Props {
   ogImage: string;
   section: SectionKey;
   vt?: string;
+  plate: string;
 }
-const { title, deck, back, meta, headings = [], description, ogImage, section, vt } = Astro.props;
+const { title, deck, back, meta, headings = [], description, ogImage, section, vt, plate } = Astro.props;
 ---
 <Base title={title} description={description} section={section} type="article" ogImage={ogImage}>
-  <PageHead title={title} deck={deck} back={back} meta={meta} vt={vt} />
+  <PageHead title={title} deck={deck} back={back} meta={meta} vt={vt} plate={plate} />
   <article class="body entry">
     <Toc headings={headings} />
     <div class="prose rise" style="--i:3"><slot /></div>

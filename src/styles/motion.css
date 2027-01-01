@@ -35,7 +35,7 @@
 /* Rows: siblings fade, title nudges, arrow slides, margin figure warms. */
 .row { transition: opacity 0.4s var(--ease); }
 .rows:hover > .row:not(:hover),
-.rows:has(:focus-visible) > .row:not(:has(:focus-visible)) { opacity: 0.4; }
+.rows:has(:focus-visible) > .row:not(:has(:focus-visible)) { opacity: .9; }
 .row .t { display: inline-block; transition: transform 0.45s var(--ease); }
 .row:hover .t, .row > a:focus-visible .t { transform: translateX(0.3rem); }
 .row .arrow { transition: opacity 0.3s ease, transform 0.45s var(--ease); }

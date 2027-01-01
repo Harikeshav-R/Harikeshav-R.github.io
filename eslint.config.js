@@ -4,7 +4,7 @@ import tseslint from "typescript-eslint";
 import astro from "eslint-plugin-astro";
 
 export default [
-  { ignores: ["dist", ".astro", "node_modules", "docs", "playwright-report", "test-results"] },
+  { ignores: ["dist", ".astro", ".omp", ".superpowers", "node_modules", "docs", "playwright-report", "test-results"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   ...astro.configs.recommended,

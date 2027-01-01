@@ -7,8 +7,8 @@ import { previewHtml } from "@/lib/diagrams";
 
 const building = await getBuilding();
 ---
-<Base title="Building" section="building" description="Selected projects: encrypted machine-learning inference, distributed LLM inference, safe incident response, prompt compression and wireless signal prediction.">
-  <PageHead title="Building" deck="Selected projects." />
+<Base title="Projects" section="building" description="Selected projects: encrypted machine-learning inference, distributed LLM inference, safe incident response, prompt compression and wireless signal prediction.">
+  <PageHead title="Projects" deck="Selected projects." plate="building" />
   <ul class="rows rise" style="--i:3">
     {building.map((b) => (
       <Row

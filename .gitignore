@@ -29,3 +29,5 @@ test-results/
 # Local-only reference material (personal résumé source notes; not for publishing)
 /Resume/
 .playwright-mcp/
+.superpowers/
+.omp/tools/

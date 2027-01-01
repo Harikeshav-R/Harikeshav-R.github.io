@@ -1,0 +1,228 @@
+---
+// Exploded GPU, drawn as a patent plate. Flat (x, y) coordinates are projected to isometric here.
+// Layers are spaced so they never overlap, which lets DOM (and tab) order run top to bottom.
+type Pt = [number, number];
+const iso = ([x, y]: Pt, z: number) => `${(188 + (x - y) * 0.866).toFixed(1)} ${(264 + (x + y) / 2 - z).toFixed(1)}`;
+const plane = (z: number) => `matrix(.866 .5 -.866 .5 188 ${264 - z})`;
+const face = (poly: Pt[], z: number) => `M${poly.map((p) => iso(p, z)).join("L")}Z`;
+// Only the walls turned towards the viewer.
+const walls = (poly: Pt[], z: number, h: number) =>
+  poly.flatMap((a, i) => {
+    const b = poly[(i + 1) % poly.length];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    return dy > dx
+      ? [{ d: `M${iso(a, z)}L${iso(b, z)}L${iso(b, z + h)}L${iso(a, z + h)}Z`, shade: Math.abs(dx) > Math.abs(dy) }]
+      : [];
+  });
+const box = (x: number, y: number, w: number, d: number): Pt[] => [[x, y], [x + w, y], [x + w, y + d], [x, y + d]];
+const prism = (poly: Pt[], z: number, h: number, fill = "var(--paper)") => ({ sides: walls(poly, z, h), top: face(poly, z + h), fill });
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+const shroud: Pt[] = [[14, 0], [286, 0], [300, 14], [300, 98], [286, 112], [14, 112], [0, 98], [0, 14]];
+const cooler = prism(shroud, 238, 20);
+const fins = range(39).map((i) => `M${iso([36 + i * 6, 112], 241)}L${iso([36 + i * 6, 112], 254)}`).join("");
+
+const memory = [
+  ...[12, 44, 76].flatMap((y) => [box(86, y, 24, 24), box(190, y, 24, 24)]),
+  box(134, 2, 32, 18),
+  box(134, 92, 32, 18),
+];
+const substrate = box(118, 24, 64, 64);
+// Back to front, so nearer parts cover farther ones.
+const silicon = [...memory, substrate]
+  .sort((a, b) => a[0][0] + a[0][1] - b[0][0] - b[0][1])
+  .map((p) => prism(p, 118, 6, p === substrate ? "var(--gpu-sage)" : "var(--gpu-blue)"));
+const die = prism(box(132, 38, 36, 36), 124, 5, "var(--gpu-lavender)");
+const drops = [[86, 12], [86, 100], [214, 12], [214, 100]]
+  .map((p) => `M${iso(p as Pt, 118)}L${iso(p as Pt, 0)}`)
+  .join("");
+
+const pcb = prism([[0, 0], [300, 0], [300, 112], [0, 112]], -7, 7, "var(--gpu-sage)");
+const parts = [
+  ...range(5).map((i) => prism(box(244, 10 + i * 20, 15, 13), 0, 6)),
+  ...range(5).map((i) => prism(box(267, 12 + i * 20, 8, 10), 0, 4, "var(--gpu-gold)")),
+  ...range(6).map((i) => prism(box(38, 14 + i * 15, 7, 7), 0, 4)),
+];
+const bracket = [[-6, -2], [-6, 116]] as Pt[];
+const bracketPath = `M${iso(bracket[0], -14)}L${iso(bracket[1], -14)}L${iso(bracket[1], 10)}L${iso(bracket[0], 10)}Z`;
+const ports = [12, 38, 64, 90]
+  .map((y) => `M${iso([-6, y], -8)}L${iso([-6, y + 16], -8)}L${iso([-6, y + 16], 3)}L${iso([-6, y + 4], 3)}L${iso([-6, y], -1)}Z`)
+  .join("");
+---
+
+<nav class="gpu" aria-label="GPU navigation">
+  <svg viewBox="0 0 540 480" width="540" height="480" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+      <pattern id="gpu-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+        <path d="M0 0V4" stroke="currentColor" stroke-width=".9" opacity=".65"></path>
+      </pattern>
+      <path id="gpu-blade" d="M6 -9C13 -27 29 -38 40 -18C31 -25 22 -17 11 -2Z"></path>
+    </defs>
+
+    <g aria-hidden="true">
+      <path d={drops} stroke-dasharray="2 5" opacity=".6"></path>
+      <g stroke-width=".9" opacity=".7">
+        <path d="M58 70C50 40 76 14 118 18M70 82C62 54 86 32 124 30M49 49C66 24 92 13 126 14"></path>
+        <path d="M112 13l8 5-9 3M118 25l8 5-9 3"></path>
+        <path d="M466 318C512 340 515 392 470 420M474 322C500 346 502 378 486 398M480 409l-11 12 15 1"></path>
+      </g>
+      <text class="note" x="372" y="472">fig. 1 — taken apart</text>
+    </g>
+
+    <a class="part cooler" href="/building/" aria-label="Projects">
+      <g class="layer" aria-hidden="true">
+        {cooler.sides.map((s) => (
+          <>
+            <path d={s.d} fill="var(--paper)" />
+            {s.shade && <path d={s.d} fill="url(#gpu-hatch)" />}
+          </>
+        ))}
+        <path d={fins} stroke-width=".8" />
+        <path class="face" d={cooler.top} fill="var(--paper)" />
+        <g transform={plane(258)}>
+          <path d="M22 6H278L294 22V90L278 106H22L6 90V22Z" stroke-width=".7" />
+          <path d="M136 6L164 6 140 106 124 106Z" fill="var(--gpu-accent)" />
+          <path d="M148 6L126 98M158 10L137 103M170 8L148 104" stroke-width=".6" />
+          {[84, 216].map((cx) => (
+            <g transform={`translate(${cx} 56)`}>
+              <circle r="49" fill="var(--paper)" stroke-width="1.6" />
+              <circle r="46" fill="url(#gpu-hatch)" />
+              {range(9).map((i) => <use href="#gpu-blade" transform={`rotate(${i * 40})`} fill="var(--gpu-lavender)" />)}
+              <circle r="13" fill="var(--paper)" />
+              <circle r="8" stroke-width=".7" />
+              <circle r="2" fill="currentColor" />
+              <path d="M-50 -12C-42 -42 -8 -56 24 -46M46 24C34 47 6 56 -20 49" stroke-width=".6" />
+            </g>
+          ))}
+          {[[14, 14], [286, 14], [14, 98], [286, 98], [150, 14], [150, 98]].map(([x, y]) => (
+            <g transform={`translate(${x} ${y})`}>
+              <circle r="4" fill="var(--paper)" />
+              <path d="M-2.5 0H2.5M0-2.5V2.5" stroke-width=".7" />
+            </g>
+          ))}
+        </g>
+      </g>
+      <rect class="hit" x="420" y="48" width="118" height="44"></rect>
+      <path class="leader" d="M430 146C455 130 447 104 466 88"></path>
+      <circle cx="430" cy="146" r="2.5" fill="currentColor"></circle>
+      <text x="432" y="78">Projects</text>
+    </a>
+
+    <a class="part silicon" href="/research/" aria-label="Research">
+      <g class="layer" aria-hidden="true">
+        <path d={face(box(70, -2, 160, 116), 118)} fill="transparent" stroke-dasharray="7 5" stroke-width=".7" />
+        {[...silicon, die].map((p) => (
+          <>
+            {p.sides.map((s) => (
+              <>
+                <path d={s.d} fill="var(--paper)" />
+                {s.shade && <path d={s.d} fill="url(#gpu-hatch)" />}
+              </>
+            ))}
+            <path class="face" d={p.top} fill={p.fill} />
+          </>
+        ))}
+        <g transform={plane(129)} stroke-width=".6">
+          <path d="M135 41h30v30h-30zM135 51h30M135 61h30M145 41v30M155 41v30" />
+          <path d="M137 49l8-8M147 59l8-8M157 69l8-8M137 69l8-8" />
+        </g>
+        <g transform={plane(124)} stroke-width=".7">
+          {memory.map(([[x, y], [x2], [, y2]]) => (
+            <>
+              <path d={`M${x + 3} ${y + 3}H${x2 - 3}V${y2 - 3}H${x + 3}Z`} />
+              <circle cx={x + 7} cy={y + 7} r="1.3" fill="currentColor" />
+            </>
+          ))}
+          <path d={range(9).map((i) => `M${126 + i * 6} 28v5M${126 + i * 6} 79v5M122 ${32 + i * 6}h5M173 ${32 + i * 6}h5`).join("")} />
+        </g>
+      </g>
+      <rect class="hit" x="416" y="212" width="122" height="44"></rect>
+      <path class="leader" d="M387 261C410 268 419 254 434 245"></path>
+      <circle cx="387" cy="261" r="2.5" fill="currentColor"></circle>
+      <text x="426" y="238">Research</text>
+    </a>
+
+    <a class="part board" href="/cv/" aria-label="CV">
+      <g class="layer" aria-hidden="true">
+        <path d={bracketPath} fill="var(--paper)" />
+        <path d={bracketPath} fill="url(#gpu-hatch)" />
+        <path d={ports} fill="var(--paper)" />
+        {pcb.sides.map((s) => (
+          <>
+            <path d={s.d} fill="var(--paper)" />
+            {s.shade && <path d={s.d} fill="url(#gpu-hatch)" />}
+          </>
+        ))}
+        <g transform={plane(0)}>
+          <path d="M48 112H206V127L202 131H96V117H90V131H52L48 127Z" fill="var(--gpu-sage)" />
+          {range(30).filter((i) => i !== 8).map((i) => <path d={`M${52 + i * 5} 117h3v13h-3z`} fill="var(--gpu-gold)" stroke-width=".5" />)}
+        </g>
+        <path class="face" d={pcb.top} fill={pcb.fill} />
+        <g transform={plane(0)} stroke-width=".65">
+          {memory.map(([[x, y], [x2], [, y2]]) => <path d={`M${x} ${y}H${x2}V${y2}H${x}Z`} stroke-dasharray="3 2" />)}
+          <path d="M118 24h64v64h-64z" stroke-dasharray="3 2" />
+          {range(7).map((i) => (
+            <>
+              <path d={`M118 ${34 + i * 7}H${112 - i * 2}L${104 - i * 2} ${40 + i * 7}H52`} />
+              <path d={`M182 ${30 + i * 7}H${218 + i * 2}L${226 + i * 2} ${36 + i * 7}H244`} />
+              <path d={`M${126 + i * 8} 88V${94 + i}L${118 + i * 8} ${102 + i}V112`} />
+              <circle cx="52" cy={40 + i * 7} r="1.6" />
+            </>
+          ))}
+          <path d="M20 10H70L80 2H128M172 4H232L240 12M20 104H62L70 110H84M218 108H262L272 100H292M12 22V90M18 26V86" />
+          {[[9, 9], [291, 9], [9, 103], [291, 103]].map(([cx, cy]) => (
+            <>
+              <circle cx={cx} cy={cy} r="5" fill="var(--paper)" />
+              <circle cx={cx} cy={cy} r="2" />
+            </>
+          ))}
+          <path d="M284 30h10v46h-10zM284 38h10M284 46h10M284 54h10M284 62h10M284 70h10" />
+        </g>
+        {parts.map((p) => (
+          <>
+            {p.sides.map((s) => <path d={s.d} fill={s.shade ? "url(#gpu-hatch)" : "var(--paper)"} />)}
+            <path d={p.top} fill={p.fill} />
+          </>
+        ))}
+      </g>
+      <rect class="hit" x="12" y="396" width="92" height="56"></rect>
+      <path class="leader" d="M139 350C130 384 96 378 72 404"></path>
+      <circle cx="139" cy="350" r="2.5" fill="currentColor"></circle>
+      <text x="38" y="434">CV</text>
+    </a>
+  </svg>
+</nav>
+
+<style>
+  .gpu {
+    --gpu-sage: color-mix(in srgb, var(--sage) 55%, var(--paper));
+    --gpu-lavender: color-mix(in srgb, var(--lavender) 65%, var(--paper));
+    --gpu-blue: color-mix(in srgb, var(--blue) 55%, var(--paper));
+    --gpu-gold: color-mix(in srgb, var(--gold) 80%, var(--paper));
+    --gpu-accent: color-mix(in srgb, var(--accent) 45%, var(--paper));
+    width: 100%;
+    max-width: 540px;
+    color: var(--ink);
+  }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  text {
+    fill: currentColor;
+    stroke: none;
+    font: 28px "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
+  }
+  .note { font-size: 15px; fill: var(--muted); }
+  .hit { fill: transparent; stroke: none; }
+  .part { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .part:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .part:focus-visible :is(.face, .leader) { stroke: var(--accent); stroke-width: 2; }
+  .part:focus-visible text { fill: var(--accent); text-decoration: underline; }
+  @media (prefers-reduced-motion: no-preference) {
+    .layer { transition: translate 0.4s ease; }
+    .gpu:is(:focus-within, :hover) .cooler .layer { translate: 0 -8px; }
+    .gpu:is(:focus-within, :hover) .board .layer { translate: 0 5px; }
+  }
+  @media (hover: hover) {
+    .part:hover :is(.face, .leader) { stroke: var(--accent); stroke-width: 1.6; }
+    .part:hover text { fill: var(--accent); }
+  }
+</style>

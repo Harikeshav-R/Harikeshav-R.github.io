@@ -26,10 +26,11 @@ const started = formatShortMonthYear(new Date(`${d.started}-01T00:00:00Z`));
     back={{ href: "/research/", label: "Research" }}
     vt={`t-${entry.id}`}
     meta={[d.location, `since ${started}`]}
+    plate={entry.id}
   />
   <div class="body">
     <div class="prose rise" style="--i:3"><Content /></div>
-    <section class="built rise" style="--i:4">
+    <section class="built aside rise" style="--i:4">
       <h2>Tools</h2>
       <p>{d.tools.join(", ")}.</p>
     </section>

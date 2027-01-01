@@ -1,84 +1,132 @@
 ---
 import Base from "@/layouts/Base.astro";
+import Gpu from "@/components/Gpu.astro";
+import Plate from "@/components/Plate.astro";
 import Row from "@/components/Row.astro";
 import SectionHead from "@/components/SectionHead.astro";
 import { SITE } from "@/lib/site";
-import { education } from "@/data/education";
-import { getBuilding, getResearch, getUpdates, getWriting } from "@/lib/collections";
+import { getBuilding, getNotebook, getResearch, getUpdates, getWriting } from "@/lib/collections";
 import { latestByThread } from "@/lib/updates";
 import { formatShortDay, formatShortMonthYear } from "@/lib/dates";
 import { previewHtml } from "@/lib/diagrams";
+import { excerpt } from "@/lib/text";
 
-const [building, research, updates, writing] = await Promise.all([
-  getBuilding(), getResearch(), getUpdates(), getWriting(),
+const [building, research, updates, writing, notebook] = await Promise.all([
+  getBuilding(), getResearch(), getUpdates(), getWriting(), getNotebook(),
 ]);
 const latest = latestByThread(updates);
 const since = (started: string) => `since ${formatShortMonthYear(new Date(`${started}-01T00:00:00Z`))}`;
-const recent = writing.slice(0, 5);
 ---
-<Base home description={SITE.description}>
-  <header class="mast">
-    <h1 data-drift="0.14"><span class="ln" style="--d:0"><span>Harikeshav</span></span>{" "}<span class="ln" style="--d:1"><span>Rameshkumar</span></span></h1>
-    <p class="deck rise" data-drift="0.08" style="--i:2">Low-level systems, production AI, and research on GPU and machine-learning systems.</p>
+<Base home>
+  <header class="cover">
+    <div data-drift="0.08">
+      <h1><span class="ln"><span>Harikeshav</span></span>{" "}<span class="ln" style="--d:1"><span>Rameshkumar</span></span></h1>
+      <p class="lede rise" style="--i:2">I build systems for <em>training</em> and <em>inference.</em></p>
+      <p class="links">
+        <a href={SITE.github}>GitHub</a>
+        <a href={SITE.linkedin}>LinkedIn</a>
+        <a href={`mailto:${SITE.email}`}>Email</a>
+      </p>
+    </div>
+    <Gpu />
   </header>
-  <hr class="thin draw" style="--dd:500ms" />
 
-  <div class="lede-wrap rise" style="--i:3">
-    <p class="lede"><span class="sc">I build low-level</span> systems and production AI. I also do research on GPU systems, distributed graph learning and multi-agent LLMs, with groups at MPI-SWS, EPFL, TU Munich and Ohio State, where I’m an undergraduate in computer science.<sup aria-hidden="true">1</sup></p>
-    <p class="sidenote"><b aria-hidden="true">1</b>{education.degree}, expected {education.graduation}. GPA {education.gpa}.</p>
-  </div>
-  <p class="links rise" style="--i:4">
-    <a class="u" href="/cv/">CV</a>
-    <a class="u" href={SITE.github}>GitHub</a>
-    <a class="u" href={SITE.linkedin}>LinkedIn</a>
-    <a class="u" href={`mailto:${SITE.email}`}>Email</a>
-    <a class="u" href="/rss.xml">RSS</a>
-  </p>
-
-  <section class="section rise" style="--i:5" aria-labelledby="h-building">
-    <SectionHead id="h-building" title="Building" href="/building/" label="All projects" />
-    <ul class="rows">
-      {building.map((b) => (
-        <Row
-          href={`/building/${b.id}/`}
-          title={b.data.title}
-          desc={b.data.deck}
-          margin={b.data.marginFigure}
-          vt={`t-${b.id}`}
-          preview={{ html: previewHtml({ diagram: b.data.diagram, stat: b.data.previewStat, tagline: b.data.deck }) }}
-        />
-      ))}
-    </ul>
+  <section aria-labelledby="selected">
+    <SectionHead id="selected" title="Selected work" />
+    <article class="feature">
+      <div class="story">
+        <span class="label">01 / Distributed inference</span>
+        <h3>One model,<br /><em>many machines.</em></h3>
+        <p>What if a model won’t fit on a single machine? I built LEAP to run Llama 3 70B across a ring of consumer devices. Each holds part of the model and passes its output to the next.</p>
+        <a class="u" href="/building/leap/">Explore LEAP →</a>
+      </div>
+      <Plate id="leap" />
+    </article>
+    <article class="feature reverse">
+      <div class="story">
+        <span class="label">02 / GPU research at EPFL</span>
+        <h3>Can two workloads<br /><em>share a GPU?</em></h3>
+        <p>Teaching a robot in simulation takes both graphics and compute. I’m testing whether they can run on different parts of the same GPU at once, or have to take turns.</p>
+        <a class="u" href="/research/epfl/">Read the research →</a>
+      </div>
+      <Plate id="epfl" />
+    </article>
   </section>
 
-  <section class="section rise" style="--i:6" aria-labelledby="h-research">
-    <SectionHead id="h-research" title="Research" href="/research/" label="All research" />
-    <ul class="rows">
-      {research.map((t) => {
-        const last = latest.get(t.id);
-        return (
-          <Row
-            href={`/research/${t.id}/`}
-            title={t.data.title}
+  <section class="about" aria-labelledby="about">
+    <h2 id="about">About me</h2>
+    <div>
+      <p>I’m Harikeshav, a computer science undergraduate at Ohio State.</p>
+      <p>I’m interested in the machinery behind modern AI, from the kernels that run on a single GPU to the distributed systems that train models across thousands of them.</p>
+      <p>I build things to understand how they work, and do research to figure out how they could work better. Currently, I’m working with groups at MPI-SWS, EPFL, TU Munich and Ohio State.</p>
+      <p class="links"><a class="u" href="/cv/">Experience &amp; CV</a><a class="u" href="/now/">What I’m doing now</a></p>
+    </div>
+  </section>
+
+  <div class="index">
+    <section class="section" aria-labelledby="h-building">
+      <SectionHead id="h-building" title="Projects" href="/building/" label="All projects" />
+      <ul class="rows">
+        {building.map((b) => (
+          <Row href={`/building/${b.id}/`} title={b.data.title} desc={b.data.deck}
+            margin={b.data.marginFigure} vt={`t-${b.id}`}
+            preview={{ html: previewHtml({ diagram: b.data.diagram, stat: b.data.previewStat, tagline: b.data.deck }) }} />
+        ))}
+      </ul>
+    </section>
+    <section class="section" aria-labelledby="h-research">
+      <SectionHead id="h-research" title="Research" href="/research/" label="All research" />
+      <ul class="rows">
+        {research.map((t) => {
+          const last = latest.get(t.id);
+          return <Row href={`/research/${t.id}/`} title={t.data.title}
             desc={`${t.data.lab} · ${t.data.people.join(", ")}`}
-            margin={last ? `updated ${formatShortDay(last)}` : since(t.data.started)}
-            vt={`t-${t.id}`}
-          />
-        );
-      })}
-    </ul>
-  </section>
-
-  <section class="section rise" style="--i:7" aria-labelledby="h-writing">
-    <SectionHead id="h-writing" title="Writing" href="/rss.xml" label="RSS" />
-    {recent.length === 0
-      ? <p class="empty">The first post is coming soon.</p>
-      : (
-        <ul class="rows">
-          {recent.map((p) => (
-            <Row href={`/writing/${p.id}/`} title={p.data.title} desc={p.data.summary} margin={formatShortDay(p.data.date)} vt={`t-${p.id}`} />
-          ))}
-        </ul>
-      )}
-  </section>
+            margin={last ? `updated ${formatShortDay(last)}` : since(t.data.started)} vt={`t-${t.id}`} />;
+        })}
+      </ul>
+    </section>
+    {writing.length > 0 && <section class="section" aria-labelledby="h-writing">
+      <SectionHead id="h-writing" title="Writing" href="/writing/" label="All writing" />
+      <ul class="rows">{writing.slice(0, 5).map((p) => (
+        <Row href={`/writing/${p.id}/`} title={p.data.title} desc={p.data.summary} margin={formatShortDay(p.data.date)} />
+      ))}</ul>
+    </section>}
+    {notebook.length > 0 && <section class="section" aria-labelledby="h-notebook">
+      <SectionHead id="h-notebook" title="Notebook" href="/notebook/" label="All notes" />
+      <ul class="rows">{notebook.slice(0, 5).map((n) => (
+        <Row href={`/notebook/${n.id}/`} title={n.data.title ?? (excerpt(n.body ?? "", 70) || formatShortDay(n.data.date))} margin={formatShortDay(n.data.date)} />
+      ))}</ul>
+    </section>}
+  </div>
 </Base>
+
+<style>
+  .cover, .feature, .index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6%; }
+  .cover, .feature { align-items: center; padding-block: clamp(3rem, 7vw, 6rem); }
+  .cover { min-height: min(72svh, 48rem); gap: 2%; }
+  h1 { font-size: clamp(3rem, 7.2vw, 5.65rem); letter-spacing: -.065em; line-height: .98; font-weight: 390; }
+  .lede { margin-top: 1.6rem; font: clamp(1.15rem, 2vw, 1.55rem)/1.45 var(--sans); letter-spacing: -.035em; }
+  .lede em { font: italic 1.15em var(--serif); color: var(--accent); }
+  .cover .links a::after { content: ' ↗' / ''; color: var(--accent); }
+  .cover .links a:hover { text-decoration: underline; text-underline-offset: .3em; }
+  .story { max-width: 28rem; }
+  .story p { font-size: 1.25rem; margin-block: 1.25rem; }
+  .story a { font: .95rem var(--sans); }
+  h3 { font-size: clamp(2.6rem, 5vw, 4.35rem); line-height: 1.02; font-weight: 400; letter-spacing: -.05em; margin-top: 1.25rem; }
+  h3 em { color: var(--accent); }
+  .reverse { border-top: 1px solid var(--rule); }
+  .reverse .story { grid-area: 1 / 2; justify-self: center; }
+  .about { border-block: 1px solid var(--ink); padding-block: 3.5rem; display: grid; grid-template-columns: 20% minmax(0, 40rem); gap: 5%; }
+  .about h2 { font-size: 2.1rem; font-weight: 420; letter-spacing: -.04em; }
+  .about p:not(.links) { font-size: 1.33rem; line-height: 1.45; }
+  .about p + p { margin-top: 1rem; }
+  .index { row-gap: 0; }
+  @media (max-width: 48rem) {
+    .cover, .feature, .about, .index { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .cover { padding-bottom: 2rem; }
+    .index { gap: 0; }
+    .reverse .story { grid-area: auto; justify-self: start; }
+    h1 { font-size: min(14vw, 6rem); }
+    .about { padding-block: 2.5rem; gap: 1rem; }
+  }
+</style>

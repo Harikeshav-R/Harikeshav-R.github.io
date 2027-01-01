@@ -11,7 +11,7 @@ const notes = await getNotebook();
 const years = [...new Set(notes.map((n) => n.data.date.getUTCFullYear()))];
 ---
 <Base title="Notebook" section="notebook" description="Notes that are not about work.">
-  <PageHead title="Notebook" deck="Notes that are not about work." />
+  <PageHead title="Notebook" deck="Notes that are not about work." plate="notebook" />
   {notes.length === 0
     ? <p class="empty rise" style="--i:3">Nothing here yet.</p>
     : years.map((year, i) => (

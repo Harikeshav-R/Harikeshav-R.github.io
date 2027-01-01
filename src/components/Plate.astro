@@ -1,0 +1,512 @@
+---
+// Decorative patent-style plates. Geometry is computed here and hatching is drawn
+// as real segments, so the SVG needs no ids and any plate can repeat on a page.
+interface Props {
+  id: string;
+}
+
+type Pt = [number, number];
+
+const n = (v: number) => Math.round(v * 10) / 10;
+const pts = (p: Pt[]) => p.map(([x, y]) => `${n(x)},${n(y)}`).join(" ");
+const mix = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const tone = (c: string) => (c === "paper" || c === "ink" ? `var(--${c})` : c === "none" ? "none" : `var(--${c})`);
+
+const path = (d: string, extra = "") => `<path d="${d}" ${extra}/>`;
+const poly = (p: Pt[], fill = "paper", extra = "") =>
+  `<polygon points="${pts(p)}" fill="${tone(fill)}" ${extra}/>`;
+const line = (p: Pt[], extra = "") => `<polyline points="${pts(p)}" ${extra}/>`;
+const thin = 'stroke-width=".35" opacity=".6"';
+const dash = 'stroke-dasharray="3 2.4" stroke-width=".6"';
+const ellipse = (x: number, y: number, rx: number, ry = rx, fill = "none", extra = "") =>
+  `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(rx)}" ry="${n(ry)}" fill="${tone(fill)}" ${extra}/>`;
+
+// Segments spanning quad a-b-c-d, parallel to edge a-d.
+const hatch = (a: Pt, b: Pt, c: Pt, d: Pt, count: number) =>
+  path(
+    Array.from({ length: count }, (_, i) => {
+      const t = (i + 1) / (count + 1);
+      return `M${pts([mix(a, b, t)])}L${pts([mix(d, c, t)])}`;
+    }).join(""),
+    thin,
+  );
+
+// Isometric projection around a screen origin: x runs down-right, y down-left, z up.
+const iso =
+  (ox: number, oy: number) =>
+  (x: number, y: number, z = 0): Pt => [ox + (x - y) * 0.866, oy + (x + y) * 0.5 - z];
+type Iso = ReturnType<typeof iso>;
+
+function box(P: Iso, x: number, y: number, z: number, w: number, d: number, h: number, fill = "paper") {
+  const X = x + w;
+  const Y = y + d;
+  const H = z + h;
+  const left: Pt[] = [P(x, Y, H), P(X, Y, H), P(X, Y, z), P(x, Y, z)];
+  const right: Pt[] = [P(X, Y, H), P(X, y, H), P(X, y, z), P(X, Y, z)];
+  return (
+    poly(left) +
+    poly(right) +
+    hatch(left[0], left[1], left[2], left[3], Math.round(w / 5)) +
+    hatch(right[0], right[1], right[2], right[3], Math.round(d / 2.2)) +
+    poly([P(x, y, H), P(X, y, H), P(X, Y, H), P(x, Y, H)], fill)
+  );
+}
+
+// Flat rectangle lying on a horizontal plane.
+const tile = (P: Iso, x: number, y: number, z: number, w: number, d: number, fill = "paper", extra = "") =>
+  poly([P(x, y, z), P(x + w, y, z), P(x + w, y + d, z), P(x, y + d, z)], fill, extra);
+const run = (P: Iso, p: [number, number, number][], extra = "") => line(p.map((q) => P(...q)), extra);
+
+const arrow = (a: Pt, b: Pt, extra = "") => {
+  const t = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  const wing = (s: number): Pt => [b[0] - 5 * Math.cos(t + s), b[1] - 5 * Math.sin(t + s)];
+  return line([a, b], extra) + poly([b, wing(0.4), wing(-0.4)], "ink", 'stroke-width=".4"');
+};
+
+// Patent reference numeral with a curved leader ending on the part.
+const ref = (label: string | number, x: number, y: number, tx: number, ty: number) =>
+  path(`M${x} ${y}Q${(x + tx) / 2} ${y} ${tx} ${ty}`, 'stroke-width=".4"') +
+  ellipse(tx, ty, 0.9, 0.9, "ink") +
+  `<text x="${x + (tx > x ? -2 : 2)}" y="${y + 2}" text-anchor="${tx > x ? "end" : "start"}">${label}</text>`;
+
+const fig = (label: string) =>
+  `<text x="312" y="192" text-anchor="end" letter-spacing="1.5">FIG. ${label}</text>`;
+
+// Reused motifs.
+function chip(P: Iso, x: number, y: number, z: number, s: number, fill = "sage", cells = 4) {
+  let out = "";
+  for (let i = 1; i < 8; i++) {
+    const at = (s * i) / 8;
+    out += run(P, [[x + at, y + s, z + 2], [x + at, y + s + 5, z + 2], [x + at, y + s + 5, z - 3]]);
+    out += run(P, [[x + s, y + at, z + 2], [x + s + 5, y + at, z + 2], [x + s + 5, y + at, z - 3]]);
+  }
+  out += box(P, x, y, z, s, s, 5);
+  const c = (s * 0.7) / cells;
+  for (let i = 0; i < cells; i++)
+    for (let j = 0; j < cells; j++)
+      out += tile(P, x + s * 0.15 + i * c, y + s * 0.15 + j * c, z + 5, c * 0.8, c * 0.8, (i + j) % 3 ? "paper" : fill);
+  return out;
+}
+
+function laptop(ox: number, oy: number, fill: string) {
+  const P = iso(ox, oy);
+  let keys = "";
+  for (let i = 0; i < 4; i++)
+    for (let j = 0; j < 7; j++) keys += tile(P, 5 + j * 5, 5 + i * 4, 3, 3.6, 2.6, "paper", 'stroke-width=".35"');
+  const screen: Pt[] = [P(3, 1, 27), P(39, 1, 27), P(39, 1, 6), P(3, 1, 6)];
+  return (
+    box(P, 0, -2, 3, 42, 2, 28) +
+    poly(screen, fill) +
+    hatch(screen[0], screen[1], screen[2], screen[3], 5) +
+    box(P, 0, 0, 0, 42, 28, 3) +
+    keys +
+    tile(P, 15, 21.5, 3, 12, 5)
+  );
+}
+
+function tower(ox: number, oy: number, fill: string) {
+  const P = iso(ox, oy);
+  let vents = "";
+  for (let z = 8; z < 24; z += 3) vents += run(P, [[17, 22, z], [17, 5, z]]);
+  return (
+    box(P, 0, 0, 0, 17, 26, 40, fill) +
+    vents +
+    ellipse(...P(8, 26, 30), 3.5, 3.5) +
+    ellipse(...P(8, 26, 30), 1.2, 1.2, "ink") +
+    run(P, [[3, 26, 14], [14, 26, 14]]) +
+    run(P, [[3, 26, 10], [14, 26, 10]])
+  );
+}
+
+const sheet = (P: Iso, x: number, y: number, z: number, w: number, d: number, rows: number) => {
+  let out = box(P, x, y, z, w, d, 2);
+  for (let i = 0; i < rows; i++) {
+    const at = y + 7 + (i * (d - 12)) / rows;
+    out += run(P, [[x + 6, at, z + 2], [x + w - (i % 3 === 2 ? 18 : 6), at, z + 2]], 'stroke-width=".5"');
+  }
+  return out;
+};
+
+const gauge = (x: number, y: number, r: number, turn: number) => {
+  let ticks = "";
+  for (let i = 0; i <= 12; i++) {
+    const t = Math.PI * (0.75 + (i * 1.5) / 12);
+    ticks += line(
+      [
+        [x + Math.cos(t) * r * 0.72, y + Math.sin(t) * r * 0.72],
+        [x + Math.cos(t) * r * 0.9, y + Math.sin(t) * r * 0.9],
+      ],
+      'stroke-width=".5"',
+    );
+  }
+  const t = Math.PI * (0.75 + turn * 1.5);
+  return (
+    ellipse(x, y, r, r, "paper") +
+    ellipse(x, y, r - 2.5, r - 2.5, "none", thin) +
+    ticks +
+    line([[x, y], [x + Math.cos(t) * r * 0.68, y + Math.sin(t) * r * 0.68]], 'stroke-width="1.4"') +
+    ellipse(x, y, 2, 2, "ink")
+  );
+};
+
+const plates: Record<string, () => string> = {
+  // Consumer computers in a ring, each holding one pipeline stage of the model.
+  leap() {
+    let out = ellipse(160, 111, 108, 60, "none", dash) + ellipse(160, 111, 101, 55, "none", thin);
+    const P = iso(160, 110);
+    ["sage", "lavender", "blue", "gold"].forEach((c, i) => {
+      out += box(P, -22, -22, i * 11 - 14, 44, 44, 5, c);
+    });
+    out += run(P, [[-22, 22, -20], [-22, 22, 42]], dash) + run(P, [[22, -22, -20], [22, -22, 42]], dash);
+    out += laptop(149, 28, "sage") + tower(263, 82, "lavender") + laptop(150, 143, "blue") + tower(44, 90, "gold");
+    out += arrow([202, 55], [234, 71]) + arrow([245, 143], [207, 162]);
+    out += arrow([112, 162], [77, 145]) + arrow([74, 76], [109, 60]);
+    return (
+      out +
+      ref(10, 104, 20, 146, 30) +
+      ref(12, 296, 54, 266, 70) +
+      ref(14, 231, 185, 180, 170) +
+      ref(16, 18, 51, 43, 73) +
+      ref(20, 228, 103, 180, 96) +
+      fig("1")
+    );
+  },
+
+  // Tokens pass a scoring head; the unnecessary ones drop through a sieve.
+  distill() {
+    const P = iso(118, 62);
+    let out = box(P, -22, 0, 0, 212, 34, 6);
+    for (let x = -14; x < 188; x += 14) out += ellipse(...P(x, 34, 3), 2.2, 2.2, "paper");
+    for (let i = 0; i < 5; i++) out += box(P, -14 + i * 15, 10, 6, 11, 14, 11, i % 2 ? "lavender" : "paper");
+    out += box(P, 70, -8, 6, 8, 8, 40) + box(P, 70, 36, 6, 8, 8, 40);
+    out += box(P, 66, -8, 46, 30, 52, 18, "blue");
+    for (let i = 0; i < 6; i++) out += run(P, [[70 + i * 4, 8 + i * 4, 46], [74 + i * 4, 16 + i * 4, 20]], dash);
+    for (let i = 0; i < 2; i++) out += box(P, 128 + i * 26, 10, 6, 11, 14, 11, "sage");
+    const T = iso(100, 140);
+    out += box(T, 0, 0, 0, 58, 40, 7);
+    [[8, 7], [24, 20], [42, 8], [40, 25], [12, 24]].forEach(([x, y]) => (out += box(T, x, y, 7, 9, 9, 8, "gold")));
+    out += arrow([164, 108], [136, 138], dash) + arrow([246, 160], [285, 183]);
+    return (
+      out +
+      ref(20, 28, 34, 83, 67) +
+      ref(22, 233, 30, 193, 57) +
+      ref(24, 296, 127, 260, 151) +
+      ref(26, 42, 178, 91, 156) +
+      fig("2")
+    );
+  },
+
+  // Exploded three-layer narrow waist: graph, versioned IR, eight TFHE operations.
+  "penumbra-fhe"() {
+    const P = iso(160, 58);
+    let out = "";
+    const low = iso(160, 136);
+    out += box(low, -46, -46, 0, 92, 92, 7);
+    for (let i = 0; i < 3; i++)
+      for (let j = 0; j < 3; j++)
+        if (i !== 1 || j !== 1) out += box(low, -39 + i * 28, -39 + j * 28, 7, 20, 20, 7, "lavender");
+    const mid = iso(160, 98);
+    out += box(mid, -17, -17, 0, 34, 34, 7, "gold");
+    out += run(mid, [[-10, 0, 7], [10, 0, 7]]) + run(mid, [[-10, 7, 7], [5, 7, 7]]) + run(mid, [[-10, -7, 7], [8, -7, 7]]);
+    out += box(P, -46, -46, 0, 92, 92, 5, "blue");
+    const nodes: [number, number][] = [[-30, -24], [-30, 24], [0, -6], [0, 28], [28, 6]];
+    [[0, 2], [1, 2], [1, 3], [2, 4], [3, 4]].forEach(([a, b]) => {
+      out += run(P, [[...nodes[a], 5], [...nodes[b], 5]]);
+    });
+    nodes.forEach(([x, y]) => (out += ellipse(...P(x, y, 5), 7, 4, "paper")));
+    for (const [x, y] of [[-46, 46], [46, -46], [46, 46]])
+      out += line([P(x, y, 0), low(x, y, 7)], dash);
+    const lock = (x: number, y: number) =>
+      path(`M${x - 7} ${y}v-6a7 7 0 0 1 14 0v6`, 'stroke-width="2"') +
+      `<rect x="${x - 11}" y="${y}" width="22" height="17" rx="2" fill="var(--sage)"/>` +
+      ellipse(x, y + 7, 2.4, 2.4, "ink") +
+      line([[x, y + 8], [x, y + 13]], 'stroke-width="1.6"');
+    out += lock(36, 62) + lock(284, 140);
+    out += arrow([50, 76], [85, 61], dash) + arrow([241, 136], [269, 144], dash);
+    return (
+      out +
+      ref(30, 266, 34, 212, 52) +
+      ref(32, 252, 92, 186, 98) +
+      ref(34, 53, 170, 103, 143) +
+      fig("3")
+    );
+  },
+
+  // Indoor floor plan: ray-traced paths over a signal-strength heat map.
+  "rssi-prediction"() {
+    const P = iso(145, 30);
+    let out = box(P, 0, 0, -8, 190, 120, 8);
+    for (let i = 0; i < 12; i++)
+      for (let j = 0; j < 8; j++) {
+        const dist = Math.hypot(i * 16 - 40, j * 15 - 40);
+        const c = dist < 32 ? "gold" : dist < 65 ? "sage" : dist < 100 ? "lavender" : "blue";
+        out += tile(P, i * (190 / 12), j * 15, 0, 190 / 12, 15, c, 'stroke-width=".25"');
+      }
+    out += box(P, 0, 0, 0, 190, 3, 22) + box(P, 0, 3, 0, 3, 117, 22);
+    for (const r of [18, 34, 50]) out += ellipse(...P(48, 48, 0), r * 1.22, r * 0.71, "none", thin);
+    out += box(P, 96, 3, 0, 3, 55, 22) + box(P, 96, 82, 0, 3, 38, 22) + box(P, 138, 66, 0, 52, 3, 22);
+    out += run(P, [[48, 48, 12], [96, 30, 12], [60, 3, 12]], dash);
+    out += run(P, [[48, 48, 12], [99, 70, 12], [160, 66, 12], [178, 30, 12]], dash);
+    out += run(P, [[48, 48, 12], [20, 120, 12], [80, 104, 12]], dash);
+    out += box(P, 40, 42, 0, 17, 12, 7);
+    for (const x of [42, 55]) out += run(P, [[x, 44, 7], [x, 44, 28]], 'stroke-width="1.6"');
+    for (const [x, y] of [[80, 104], [178, 30], [150, 100]])
+      out += run(P, [[x, y, 0], [x, y, 10]]) + ellipse(...P(x, y, 12), 2.5, 2.5, "ink");
+    return (
+      out +
+      ref(40, 53, 32, 138, 60) +
+      ref(42, 270, 45, 225, 78) +
+      ref(44, 286, 166, 193, 155) +
+      fig("4")
+    );
+  },
+
+  // Candidate fixes rehearsed on twins; a safety gate stands before production.
+  understudy() {
+    const pods = (P: Iso, fill: string) => {
+      let out = box(P, 0, 0, 0, 50, 50, 6);
+      for (let i = 0; i < 2; i++)
+        for (let j = 0; j < 2; j++) out += box(P, 7 + i * 22, 7 + j * 22, 6, 14, 14, 13, i + j === 1 ? fill : "paper");
+      return out;
+    };
+    let out = "";
+    ["lavender", "blue", "lavender"].forEach((c, i) => {
+      const y = 24 + i * 54;
+      out += pods(iso(64, y), c);
+      out += ellipse(64, y + 24, 53, 31, "none", dash);
+      out += arrow([112, y + 27], [157, 98 + (i - 1) * 7]);
+    });
+    const G = iso(184, 82);
+    const shield = "M184 66l24 9v20q-3 24-24 35q-21-11-24-35v-20z";
+    out += path(shield, 'fill="var(--gold)"') + path("M184 73l17 7v15q-2 16-17 25q-15-9-17-25v-15z", thin);
+    out += path("M173 96l8 9l15-19", 'stroke-width="2.4"');
+    out += arrow([211, 99], [236, 108]);
+    out += pods(iso(264, 88), "sage");
+    out += arrow([264, 84], [187, 57], dash) + line([G(-18, 5, 12), G(-8, -5, 12)], 'stroke-width="2"') + line([G(-18, -5, 12), G(-8, 5, 12)], 'stroke-width="2"');
+    return (
+      out +
+      ref(50, 143, 24, 83, 31) +
+      ref(52, 158, 172, 184, 130) +
+      ref(54, 304, 63, 281, 98) +
+      fig("5")
+    );
+  },
+
+  // Graph partitions over GPU workers, with a schedule of partition switches.
+  "mpi-sws"() {
+    let out = "";
+    const workers: [number, number, string][] = [[66, 55, "sage"], [160, 36, "lavender"], [254, 55, "blue"]];
+    workers.forEach(([x, y, c], w) => {
+      const P = iso(x, y);
+      out += box(P, -26, -26, 0, 52, 52, 4, c);
+      const v: [number, number][] = [[-16, -12], [13, -16], [-2, 2], [-14, 17], [17, 13]];
+      [[0, 1], [0, 2], [1, 2], [2, 3], [2, 4], [1, 4]].forEach(([a, b]) => {
+        out += run(P, [[...v[a], 4], [...v[b], 4]]);
+      });
+      v.forEach(([a, b]) => (out += ellipse(...P(a, b, 4), 3.4, 2.4, "paper")));
+      out += line([[x, y + 31], [x, y + 45]], dash);
+      out += chip(iso(x, y + 49), -17, -17, 0, 34, c, 3 + (w % 2));
+    });
+    out += arrow([102, 45], [124, 39]) + arrow([124, 49], [102, 55]);
+    out += arrow([196, 39], [218, 45]) + arrow([218, 55], [196, 49]);
+    out += line([[25, 149], [295, 149]], thin);
+    for (let lane = 0; lane < 3; lane++) {
+      let x = 38;
+      [34, 52, 28, 46, 40].forEach((w, i) => {
+        const width = Math.min(w + ((lane * 11) % 17), 294 - x);
+        if (width > 4)
+          out += `<rect x="${x}" y="${153 + lane * 11}" width="${width - 4}" height="7" fill="var(--${["sage", "lavender", "blue"][(lane + i) % 3]})"/>`;
+        x += width;
+      });
+    }
+    out += arrow([34, 188], [260, 188]);
+    return out + ref(60, 19, 22, 57, 40) + ref(62, 296, 105, 273, 113) + ref(64, 18, 139, 40, 156) + fig("6");
+  },
+
+  // Generator and checker trade drafts while a meter tracks the spending cap.
+  osu() {
+    const agent = (P: Iso, fill: string) =>
+      box(P, 0, 0, 0, 44, 44, 8) + box(P, 5, 5, 8, 34, 34, 34, fill) + chip(P, 9, 9, 45, 26, fill, 3);
+    let out = agent(iso(62, 72), "lavender") + agent(iso(258, 72), "sage");
+    const P = iso(160, 34);
+    out += sheet(P, -2, -2, 0, 32, 40, 6);
+    out += path("M83 40Q118 12 142 35", "") + arrow([138, 32], [148, 41]);
+    out += arrow([178, 43], [230, 40]);
+    out += path("M227 112Q160 154 97 116", "") + arrow([102, 119], [91, 112]);
+    out += gauge(160, 98, 28, 0.72);
+    for (let i = 0; i < 3; i++) {
+      const x = 130 + i * 30;
+      const coins = 5 - i * 1.5;
+      for (let j = 0; j < coins; j++)
+        out +=
+          path(`M${x - 11} ${172 - j * 5}v4a11 5 0 0 0 22 0v-4`, 'fill="var(--paper)"') +
+          ellipse(x, 172 - j * 5, 11, 5, "gold");
+    }
+    return out + ref(70, 20, 25, 50, 55) + ref(72, 302, 25, 273, 55) + ref(74, 208, 138, 177, 118) + ref(76, 72, 174, 120, 167) + fig("7");
+  },
+
+  // Pointer chase across pages, through a TLB, with the latency step it reveals.
+  tum() {
+    const P = iso(98, 34);
+    let out = box(P, -8, -8, -9, 104, 104, 9);
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 4; j++) out += box(P, i * 23, j * 23, 0, 19, 19, 3, (i * 3 + j) % 5 ? "paper" : "blue");
+    const hops: [number, number][] = [[0, 0], [2, 1], [1, 3], [3, 2], [3, 0], [0, 2], [2, 3]];
+    for (let i = 1; i < hops.length; i++) {
+      const [a, b] = [hops[i - 1], hops[i]].map(([x, y]) => P(x * 23 + 9.5, y * 23 + 9.5, 7));
+      out += arrow(a, b);
+    }
+    const T = iso(240, 22);
+    for (let i = 0; i < 4; i++) out += box(T, 0, 0, i * 9 - 27, 36, 28, 6, i === 3 ? "lavender" : "paper");
+    out += arrow([156, 66], [212, 54], dash);
+    out += path("M182 104V173H302", "") + path("M182 162H226V151H259V128H273V118H298", 'stroke-width="1.6"');
+    for (let x = 192; x < 300; x += 11) out += line([[x, 173], [x, 176]]) + line([[x, 172], [x, 108]], 'stroke-width=".25" opacity=".35"');
+    out += ellipse(259, 139, 17, 17) + ellipse(259, 139, 15, 15, "none", thin) + line([[271, 151], [290, 168]], 'stroke-width="3.5"');
+    return out + ref(80, 20, 157, 58, 104) + ref(82, 298, 70, 268, 40) + ref(84, 188, 186, 215, 162) + fig("8");
+  },
+
+  // One GPU die, graphics and compute taking turns on a shared timeline.
+  epfl() {
+    const P = iso(160, 22);
+    let out = box(P, -6, -6, -10, 102, 102, 8);
+    for (let i = 0; i < 6; i++)
+      for (let j = 0; j < 6; j++)
+        out += box(P, i * 15, j * 15, -2, 12, 12, 4, i < 3 ? "lavender" : "sage");
+    out += run(P, [[43.5, -10, 10], [43.5, 100, 10]], 'stroke-width="1.4" stroke-dasharray="7 3"');
+    const cube = (x: number, y: number, c: string) => box(iso(x, y), -12, -12, 0, 24, 24, 20, c);
+    out += cube(52, 83, "lavender") + cube(268, 83, "sage");
+    out += path("M46 60l10-9 8 13z", "") + path("M265 76l6 5-6 5M273 86h7", "");
+    out += arrow([74, 83], [102, 76]) + arrow([246, 83], [218, 76]);
+    out += line([[24, 149], [296, 149]], thin) + line([[24, 165], [296, 165]], thin);
+    for (let i = 0; i < 8; i++) {
+      const x = 42 + i * 31;
+      const y = i % 2 ? 158 : 142;
+      out += `<rect x="${x}" y="${y}" width="27" height="14" fill="var(--${i % 2 ? "sage" : "lavender"})"/>`;
+      out += hatch([x, y], [x + 27, y], [x + 27, y + 14], [x, y + 14], i % 2 ? 8 : 3);
+    }
+    out += arrow([36, 181], [260, 181]);
+    for (let x = 42; x < 260; x += 31) out += line([[x, 178], [x, 184]]);
+    return out + ref(90, 276, 25, 206, 53) + ref(92, 22, 44, 44, 67) + ref(94, 17, 126, 52, 149) + fig("9");
+  },
+
+  // Bench for examining hardware: die under a lens, with dividers.
+  research() {
+    const P = iso(124, 53);
+    let out = box(P, -24, -24, -12, 124, 124, 7);
+    out += chip(P, 5, 5, 0, 66, "sage", 6);
+    out += ellipse(208, 76, 47, 47, "paper") + ellipse(208, 76, 42, 42);
+    const L = iso(208, 55);
+    out += chip(L, 0, 0, 0, 38, "blue", 3);
+    out += path("M177 61Q183 45 199 40", thin) + path("M240 110l12 2 40 43q3 9-7 12l-42-43z", 'fill="var(--gold)"');
+    out += line([[247, 117], [288, 161]], thin);
+    out += ellipse(112, 158, 0.1) + path("M66 181L91 128L117 181M91 128v-12M76 160Q91 168 107 160", 'stroke-width="1.4"');
+    out += ellipse(91, 128, 4, 4, "paper") + ellipse(91, 114, 2.5, 4, "ink");
+    out += line([[144, 174], [226, 174]]);
+    for (let x = 144; x <= 226; x += 6) out += line([[x, 174], [x, (x - 144) % 30 ? 170 : 166]]);
+    return out + ref(100, 22, 55, 85, 82) + ref(102, 294, 40, 243, 61) + ref(104, 30, 150, 79, 154) + fig("10");
+  },
+
+  // An assembly being built: boards, die and fasteners exploded along one axis.
+  building() {
+    let out = line([[160, 12], [160, 188]], dash);
+    const base = iso(160, 138);
+    out += box(base, -45, -45, 0, 90, 90, 9);
+    for (let i = 0; i < 5; i++) out += run(base, [[-35 + i * 9, 45, 9], [-35 + i * 9, 24, 9], [-10 + i * 11, 0, 9], [-10 + i * 11, -35, 9]], thin);
+    out += chip(iso(160, 99), -27, -27, 0, 54, "lavender", 4);
+    const top = iso(160, 47);
+    out += box(top, -38, -38, 0, 76, 76, 6, "blue");
+    for (let i = 0; i < 11; i++) out += box(top, -32 + i * 6, -30, 6, 2.5, 60, 9);
+    for (const x of [58, 262]) {
+      out += line([[x, 55], [x, 160]], dash);
+      out += path(`M${x - 4} 52v25l4 5 4-5V52`, 'fill="var(--paper)"') + ellipse(x, 52, 9, 5, "gold") + line([[x - 5, 52], [x + 5, 52]]);
+      for (let y = 59; y < 77; y += 4) out += line([[x - 4, y], [x + 4, y + 2]], thin);
+    }
+    return out + ref(110, 268, 24, 208, 42) + ref(112, 27, 112, 127, 98) + ref(114, 289, 180, 222, 143) + fig("11");
+  },
+
+  // Manuscript leaves and a fountain pen.
+  writing() {
+    const P = iso(152, 40);
+    let out = sheet(P, 10, -8, 0, 98, 128, 0) + sheet(P, 2, -2, 6, 98, 128, 0) + sheet(P, -8, 4, 14, 98, 128, 18);
+    out += path("M177 149L253 57q7-8 16-1t3 16l-77 90z", 'fill="var(--lavender)"');
+    out += hatch([186, 152], [262, 60], [270, 68], [193, 158], 16);
+    out += path("M177 149l18 14-27 19z", 'fill="var(--gold)"') + line([[168, 182], [184, 159]]) + ellipse(185, 158, 2, 2, "paper");
+    out += line([[236, 78], [252, 91]], 'stroke-width="2.5"');
+    out += path("M139 184q12-9 16 0t13-2", "");
+    return out + ref(120, 35, 55, 101, 80) + ref(122, 295, 113, 240, 100) + fig("12");
+  },
+
+  // Spiral notebook with a working isometric sketch.
+  notebook() {
+    const P = iso(150, 34);
+    let out = box(P, -4, -4, 0, 108, 138, 5, "sage") + sheet(P, 0, 0, 5, 100, 130, 0);
+    for (let x = 10; x < 100; x += 10) out += run(P, [[x, 4, 7], [x, 126, 7]], 'stroke-width=".25" opacity=".4"');
+    for (let y = 10; y < 130; y += 10) out += run(P, [[4, y, 7], [96, y, 7]], 'stroke-width=".25" opacity=".4"');
+    const S = iso(132, 91);
+    out += box(S, 0, 0, 0, 30, 30, 5, "blue") + box(S, 4, 4, 18, 22, 22, 5, "lavender");
+    out += run(S, [[30, 30, 5], [30, 30, 18]], dash) + run(S, [[0, 30, 5], [0, 30, 18]], dash);
+    for (let y = 8; y < 128; y += 9)
+      out += path(`M${pts([P(7, y, 7)])}C${pts([P(-4, y - 4, 17), P(-13, y, 9), P(-4, y + 2, 2)])}`, 'stroke-width="1.1"');
+    out += path("M211 151l64-91 14 10-64 91-18 12z", 'fill="var(--gold)"');
+    out += line([[218, 156], [282, 65]], thin) + path("M211 151l14 10M264 76l14 10M207 173l2-9 5 4z", "");
+    return out + ref(130, 30, 48, 91, 81) + ref(132, 295, 135, 253, 112) + fig("13");
+  },
+
+  // Dated block and a clock: the present moment.
+  now() {
+    const P = iso(103, 78);
+    let out = box(P, -8, -8, -14, 82, 82, 14, "lavender");
+    for (let i = 0; i < 4; i++) out += box(P, 0, 0, i * 5, 66, 66, 3);
+    for (let i = 0; i < 5; i++)
+      for (let j = 0; j < 4; j++)
+        out += tile(P, 8 + i * 11, 15 + j * 11, 18, 8, 8, i === 2 && j === 1 ? "gold" : "paper", 'stroke-width=".4"');
+    for (const x of [16, 48]) out += path(`M${pts([P(x, 8, 18)])}q-3-22 5-20t3 22`, 'stroke-width="1.6"');
+    out += path("M204 150l-12 26h72l-12-26", 'fill="var(--paper)"') + gauge(228, 100, 55, 0.62);
+    out += ellipse(228, 100, 61, 61, "none", thin) + line([[228, 100], [228, 69]], 'stroke-width="2"');
+    out += path("M220 45v-10h16v10M228 35v-7", "") + ellipse(228, 25, 5, 3);
+    return out + ref(140, 25, 45, 91, 75) + ref(142, 298, 37, 264, 70) + fig("14");
+  },
+
+  // A floor with one tile missing and a cable that no longer reaches it.
+  404() {
+    const P = iso(160, 38);
+    let out = "";
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 4; j++)
+        if (i !== 2 || j !== 2) out += box(P, i * 30, j * 30, 0, 27, 27, 9, (i + j) % 2 ? "paper" : "sage");
+    out += tile(P, 60, 60, -8, 27, 27, "none", dash);
+    for (const [x, y] of [[60, 60], [87, 60], [87, 87], [60, 87]]) out += run(P, [[x, y, -8], [x, y, 46]], dash);
+    out += box(iso(160, -16), 60, 60, 0, 27, 27, 9, "gold");
+    out += path("M8 174C42 206 54 122 92 148", 'stroke-width="3"') + path("M312 128C276 104 278 184 235 158", 'stroke-width="3"');
+    out += box(iso(101, 150), -9, -6, -5, 18, 12, 10, "lavender") + box(iso(225, 154), -9, -6, -5, 18, 12, 10, "blue");
+    out += line([[111, 153], [119, 157]], 'stroke-width="1.6"') + line([[108, 158], [116, 162]], 'stroke-width="1.6"');
+    out += path("M135 160l8 2M136 170l7-3M198 162l-8 1M199 173l-7-4", "");
+    return out + ref(404, 271, 39, 180, 68) + fig("15");
+  },
+};
+
+const art = (plates[Astro.props.id] ?? plates.building)();
+---
+
+<svg class="plate" viewBox="0 0 320 200" aria-hidden="true" focusable="false" set:html={art} />
+
+<style>
+  .plate {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    color: var(--ink);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 0.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .plate :global(text) {
+    fill: currentColor;
+    stroke: none;
+    font: 7px var(--mono);
+  }
+</style>

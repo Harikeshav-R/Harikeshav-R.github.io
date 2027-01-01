@@ -1,11 +1,27 @@
 ---
-interface Props { title: string; deck?: string; back?: { href: string; label: string }; vt?: string; meta?: string[] }
-const { title, deck, back, vt, meta } = Astro.props;
+import Plate from "@/components/Plate.astro";
+
+interface Props { title: string; deck?: string; back?: { href: string; label: string }; vt?: string; meta?: string[]; plate?: string }
+const { title, deck, back, vt, meta, plate } = Astro.props;
 ---
-<header class="mast">
-  {back && <a class="back" href={back.href}>← {back.label}</a>}
-  <h1 data-drift="0.14" style={vt ? `view-transition-name:${vt}` : undefined}>{title}</h1>
-  {deck && <p class="deck rise" data-drift="0.08" style="--i:2">{deck}</p>}
-  {meta && meta.length > 0 && <p class="meta-line rise" style="--i:3">{meta.join(" · ")}</p>}
+<header class:list={["mast", { spread: plate }]}>
+  <div data-drift="0.05">
+    {back && <a class="back" href={back.href}>← {back.label}</a>}
+    <h1 style={vt ? `view-transition-name:${vt}` : undefined}>{title}</h1>
+    {deck && <p class="deck rise" style="--i:2">{deck}</p>}
+    {meta && meta.length > 0 && <p class="meta-line rise" style="--i:3">{meta.join(" · ")}</p>}
+  </div>
+  {plate && <div class="mast-art rise" style="--i:2"><Plate id={plate} /></div>}
 </header>
 <hr class="thin draw" style="--dd:400ms" />
+
+<style>
+  .spread { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; align-items: end; }
+  .mast h1 { font-size: clamp(2.5rem, 1.4rem + 4.5vw, 4.75rem); }
+  .meta-line { font-family: var(--mono); font-size: 0.75rem; font-style: normal; letter-spacing: 0.04em; }
+  .mast-art { width: 100%; max-width: 30rem; min-width: 0; }
+  @media screen and (min-width: 52rem) {
+    .spread { grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr); gap: clamp(2rem, 5vw, 4.5rem); }
+    .mast-art { max-width: none; }
+  }
+</style>

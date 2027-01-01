@@ -10,7 +10,7 @@ const posts = await getWriting();
 const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))];
 ---
 <Base title="Writing" section="writing" description="Posts, in reverse chronological order.">
-  <PageHead title="Writing" deck="Posts, in reverse chronological order." />
+  <PageHead title="Writing" deck="Posts, in reverse chronological order." plate="writing" />
   {posts.length === 0
     ? (
       <p class="empty rise" style="--i:3">

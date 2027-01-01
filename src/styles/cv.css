@@ -6,16 +6,25 @@
 .dl { margin-top: 0.75rem; font-size: 0.95rem; }
 
 .role { position: relative; padding-block: 0.6rem 1rem; break-inside: avoid; }
+
+/* Screen only, so the printed CV stays a single linear column. */
+@media screen and (min-width: 60rem) {
+  .cv-sec { display: grid; grid-template-columns: 14rem minmax(0, 1fr); column-gap: 3rem; border-top: 1px solid var(--ink); padding-top: 1.25rem; }
+  .cv-sec > * { grid-column: 2; min-width: 0; }
+  .cv-sec > .sh { grid-column: 1; grid-row: 1 / span 20; align-self: start; }
+  .cv-sec > .sh h2 { white-space: normal; }
+  .cv-sec > .sh .fill { display: none; }
+}
+@media screen and (min-width: 46rem) {
+  .role .dates { position: absolute; right: 0; top: 0.75rem; }
+  .role h3, .role .where { padding-right: 13rem; }
+}
 .role h3 { font-size: 1.1875rem; font-weight: 520; }
 .role .where { font-size: 0.95rem; font-style: italic; color: var(--muted); }
 .role .dates { display: block; font-style: italic; font-size: 0.9375rem; color: var(--muted); }
 .role ul { margin: 0.5rem 0 0; padding-left: 1.1rem; font-size: 1rem; line-height: 1.5; }
 .role li + li { margin-top: 0.3rem; }
 .role .tech { margin-top: 0.5rem; font-size: 0.875rem; color: var(--muted); }
-@media (min-width: 66rem) {
-  .role .dates { position: absolute; right: calc(100% + 1.75rem); width: 8rem; text-align: right; top: 0.7rem; }
-}
-
 .cv-list { list-style: none; padding: 0; margin: 0; font-size: 1rem; line-height: 1.5; }
 .cv-list li { padding-block: 0.3rem; break-inside: avoid; }
 .cv-list .yr { font-style: italic; color: var(--muted); margin-right: 0.5em; font-variant-numeric: tabular-nums; }
@@ -27,6 +36,8 @@
 
 @media print {
   body:has(.cv-head) .strip, body:has(.cv-head) .rule2, body:has(.cv-head) .foot { display: none; }
+  body:has(.cv-head) { font-family: Georgia, "Times New Roman", serif; }
+  main .sh h2 { font-size: 13pt; letter-spacing: normal; font-weight: bold; }
   main .cv-head { padding: 0; }
   main .cv-head h1 { font-size: 22pt; }
   main .cv-head .deck { margin-top: 0.2rem; font-size: 11pt; }

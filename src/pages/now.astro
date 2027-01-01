@@ -10,7 +10,8 @@ const UPDATED = new Date("2026-12-14T00:00:00Z");
 const threads = await getResearch();
 ---
 <Base title="Now" description="What I am working on right now.">
-  <PageHead title="Now" deck={`Updated ${formatMonthYear(UPDATED)}.`} />
+  <PageHead title="Now" deck={`Updated ${formatMonthYear(UPDATED)}.`} plate="now" />
+  <div class="body">
   <div class="prose rise" style="--i:3">
     <p>I'm a computer science undergraduate at Ohio State, expected to graduate in {education.graduation}.</p>
     <p>I'm doing research with these groups:</p>
@@ -20,5 +21,6 @@ const threads = await getResearch();
       ))}
     </ul>
     <p>I'm also working on my first posts for <a href="/writing/">Writing</a>.</p>
+  </div>
   </div>
 </Base>

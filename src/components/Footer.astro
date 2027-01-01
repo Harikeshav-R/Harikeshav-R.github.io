@@ -1,6 +1,7 @@
 ---
 import { SITE } from "@/lib/site";
 import { BUILD_NOW } from "@/lib/now";
+import { dateline } from "@/lib/dates";
 ---
 <footer class="foot rise" style="--i:8">
   <div class="foot-row">
@@ -8,9 +9,12 @@ import { BUILD_NOW } from "@/lib/now";
       <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
       <a href={SITE.github}>GitHub</a>
       <a href={SITE.linkedin}>LinkedIn</a>
+      <a href="/writing/">Writing</a>
+      <a href="/notebook/">Notebook</a>
+      <a href="/now/">Now</a>
       <a href="/rss.xml">RSS</a>
     </div>
     <div>© {BUILD_NOW.getUTCFullYear()} {SITE.name}</div>
   </div>
-  <p class="colophon">Set in Newsreader and JetBrains Mono.</p>
+  <p class="colophon">{dateline(BUILD_NOW)}</p>
 </footer>

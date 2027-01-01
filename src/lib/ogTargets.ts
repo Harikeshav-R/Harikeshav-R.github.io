@@ -15,9 +15,9 @@ export async function ogTargets(): Promise<OgTarget[]> {
   ]);
   const threads = new Map(research.map((t) => [t.id, t]));
   return [
-    { slug: "index", title: "Harikeshav Rameshkumar", kicker: "Low-level systems, production AI and research" },
+    { slug: "index", title: "Harikeshav Rameshkumar", kicker: "I build systems for training and inference." },
     { slug: "cv", title: "Curriculum vitae", kicker: "Harikeshav Rameshkumar" },
-    ...building.map((b) => ({ slug: `building/${b.id}`, title: b.data.title, kicker: "Building" })),
+    ...building.map((b) => ({ slug: `building/${b.id}`, title: b.data.title, kicker: "Projects" })),
     ...research.map((t) => ({ slug: `research/${t.id}`, title: t.data.title, kicker: `Research · ${t.data.lab}` })),
     ...updates.map((u) => {
       const t = threads.get(threadOf(u.id))!;

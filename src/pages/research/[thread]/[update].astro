@@ -31,6 +31,7 @@ const description = excerpt(entry.body ?? "", 160) || threadEntry.data.title;
   headings={headings}
   description={description}
   section="research"
+  plate={threadEntry.id}
   ogImage={`/og/research/${entry.id}.png`}
 >
   <Content />

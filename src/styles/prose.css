@@ -1,18 +1,27 @@
-.body { position: relative; }
-.prose p { font-size: 1.1875rem; line-height: 1.6; max-width: 34rem; }
+/* Article spread: margin column for facts, contents and tools; reading column beside it. */
+.body > * { min-width: 0; }
+.prose p { font-size: 1.1875rem; line-height: 1.65; max-width: 40rem; }
+.body > .prose > p:first-child { font-size: 1.375rem; line-height: 1.5; margin-bottom: 1.4rem; }
+@media screen and (min-width: 60rem) {
+  .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 42rem); column-gap: clamp(2.5rem, 6vw, 5rem); }
+  .body > * { grid-column: 2; }
+  .body > .facts, .body > .toc, .body > .aside { grid-column: 1; grid-row: 1 / span 6; }
+  .body > .facts, .body > .aside { align-self: start; margin: 0; }
+  .toc-inner { position: sticky; top: 2rem; }
+}
 .prose p + p, .prose ul + p, .prose ol + p { margin-top: 1.1rem; }
 .prose h2 { margin: 2.5rem 0 0.7rem; font-size: 1.1rem; font-weight: 520; font-variant-caps: all-small-caps; letter-spacing: 0.09em; }
 .prose h3 { margin: 1.8rem 0 0.5rem; font-size: 1.2rem; font-weight: 520; }
-.prose ul, .prose ol { max-width: 34rem; padding-left: 1.25rem; margin: 1rem 0; }
+.prose ul, .prose ol { max-width: 40rem; padding-left: 1.25rem; margin: 1rem 0; }
 .prose li { margin-top: 0.3rem; }
 .prose a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .prose a:hover { text-decoration-color: transparent; }
-.prose blockquote { margin: 1.5rem 0; padding-left: 1rem; border-left: 1px solid var(--rule); font-style: italic; color: var(--muted); max-width: 34rem; }
+.prose blockquote { margin: 1.5rem 0; padding-left: 1rem; border-left: 3px double var(--accent); font-style: italic; color: var(--muted); max-width: 40rem; }
 .prose hr { border: 0; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
 .prose :not(pre) > code { font: 0.85em var(--mono); padding: 0 0.15em; background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .prose img { display: block; height: auto; margin: 1.75rem 0; }
 .prose figure { margin: 2rem 0; }
-.fig { margin: 2.5rem 0 0; }
+.fig { margin: 2.5rem 0 0; padding-block: 1.5rem 0.75rem; border-block: 1px solid var(--rule); }
 .fig svg { width: 100%; color: var(--ink); }
 .prose figcaption, .fig figcaption { margin-top: 0.5rem; font-size: 0.9rem; font-style: italic; color: var(--muted); }
 .prose table { border-collapse: collapse; font-size: 1rem; margin: 1.5rem 0; max-width: 100%; display: block; overflow-x: auto; }
@@ -31,13 +40,9 @@
 .prose section[data-footnotes] ol { padding-left: 1.1rem; }
 .prose sup a { text-decoration: none; }
 
-/* Key facts in the left margin on wide screens, above the prose otherwise. */
-.facts { list-style: none; padding: 0; margin-bottom: 1.25rem; }
-.facts .m { display: block; font-style: italic; font-size: 0.9375rem; color: var(--muted); }
-@media (min-width: 66rem) {
-  .facts { position: absolute; right: calc(100% + 1.75rem); width: 9rem; text-align: right; top: 0.35rem; margin: 0; }
-  .facts .m + .m { margin-top: 1.1rem; }
-}
+/* Key facts: margin column on wide screens, above the prose otherwise. */
+.facts { list-style: none; padding: 0; margin-bottom: 1.5rem; }
+.facts .m { display: block; padding-block: 0.6rem; border-top: 1px solid var(--rule); font-style: italic; color: var(--muted); }
 
 .built { margin-top: 3rem; }
 .built h2 { font-size: 1.1rem; font-weight: 520; font-variant-caps: all-small-caps; letter-spacing: 0.09em; margin-bottom: 0.5rem; }
@@ -45,15 +50,11 @@
 .next { margin-top: 2.5rem; font-size: 1.0625rem; }
 .next em { color: var(--muted); }
 
-/* Table of contents: right margin (sticky) on wide screens, inline list otherwise. */
+/* Table of contents: sticky margin column on wide screens, inline list otherwise. */
 .toc { margin-bottom: 2rem; font-size: 0.95rem; }
 .toc h2 { font-size: 1rem; font-weight: 520; font-variant-caps: all-small-caps; letter-spacing: 0.09em; margin-bottom: 0.4rem; }
 .toc ol { list-style: none; padding: 0; margin: 0; }
-.toc li { margin-top: 0.25rem; }
+.toc li { padding-block: 0.35rem; border-top: 1px solid var(--rule); }
 .toc li.sub { padding-left: 0.9rem; }
 .toc a { color: var(--muted); }
 .toc a:hover { color: var(--ink); }
-@media (min-width: 66rem) {
-  .toc { position: absolute; top: 0; bottom: 0; left: calc(100% + 2rem); width: 11rem; margin: 0; }
-  .toc-inner { position: sticky; top: 2rem; }
-}
