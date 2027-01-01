@@ -44,6 +44,13 @@ const image = new URL(ogImage, Astro.site);
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={image} />
     <meta name="twitter:card" content="summary_large_image" />
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-P9FS5FKSH1"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-P9FS5FKSH1");
+    </script>
     <script is:inline>
       document.documentElement.classList.add("js");
       try {
